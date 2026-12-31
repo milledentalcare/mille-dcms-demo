@@ -40,7 +40,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
 (function (CC) {
   'use strict';
 
-  CC.VERSI = '2.6.0';
+  CC.VERSI = '2.7.0';
   CC.A = {};             // registry aksi: { roles, tulis, publik, tanpaKunci, fn(ctx, p) }
 
   /* ---------------- KONSTANTA ---------------- */
@@ -79,7 +79,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     Pengaturan: ['id', 'nilai', 'keterangan'],
     Pengguna: ['id', 'nama', 'peran', 'username', 'hash', 'salt', 'aktif', 'wajib_ganti', 'ref_tipe', 'ref_id', 'login_terakhir', 'dibuat', 'email'],
     Preferensi_Pengguna: ['id', 'sidebar', 'lipat', 'tema', 'diubah'],
-    Dokter: ['id', 'nama', 'gelar', 'spesialisasi', 'sip', 'wa', 'foto', 'jadwal_praktik', 'warna', 'status', 'pengguna_id', 'dibuat', 'diubah', 'durasi_slot'],   // v2.2.0: durasi_slot = panjang slot bawaan dokter (menit)
+    Dokter: ['id', 'nama', 'gelar', 'spesialisasi', 'sip', 'wa', 'foto', 'jadwal_praktik', 'warna', 'status', 'pengguna_id', 'dibuat', 'diubah', 'durasi_slot', 'jadwal_riwayat'],   // v2.2.0: durasi_slot = panjang slot bawaan dokter (menit); v2.7.0: jadwal_riwayat = jadwal praktik lama, supaya shift yang sudah lewat tidak ikut berubah
     Pegawai: ['id', 'nama', 'jabatan', 'wa', 'foto', 'tgl_gabung', 'status', 'pengguna_id', 'dibuat', 'diubah'],
     Pasien: ['id', 'no_rm', 'nama', 'no_rm_lama', 'pasien_lama', 'nik', 'tgl_lahir', 'jk', 'wa', 'alamat', 'alergi', 'tgl_daftar', 'optout_wa', 'dibuat_oleh', 'diubah'],
     Rekam_Medis: ['id', 'pasien_id', 'jenis', 'tgl_tindakan', 'tgl_input', 'dokter_id', 'dokter_nama_tertulis', 'keluhan', 'diagnosa', 'tindakan', 'tindakan_kode', 'gigi', 'catatan', 'sumber', 'lampiran', 'jadwal_id', 'diinput_oleh', 'diubah', 'objektif', 'rincian_tindakan', 'tagihan_id'],
@@ -90,13 +90,13 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     Master_Lain: ['id', 'grup', 'nama', 'urutan', 'aktif'],
     Metode_Bayar: ['id', 'jenis', 'nama', 'nomor', 'atas_nama', 'qr', 'catatan', 'aktif', 'urutan', 'diubah', 'bank'],
     Rencana_Perawatan: ['id', 'pasien_id', 'paket_id', 'jenis', 'total', 'dp', 'tenor', 'nominal_cicilan', 'tgl_mulai', 'interval_kontrol', 'status', 'dibuat', 'dibuat_oleh', 'catatan', 'alasan_batal', 'dp_lunas'],
-    Tagihan: ['id', 'pasien_id', 'ref_id', 'rincian', 'subtotal', 'diskon', 'total', 'status', 'dibuat', 'tanggal', 'dokter_id', 'jadwal_id', 'dibayar', 'jenis', 'catatan', 'dibuat_oleh', 'diubah'],
+    Tagihan: ['id', 'pasien_id', 'ref_id', 'rincian', 'subtotal', 'diskon', 'total', 'status', 'dibuat', 'tanggal', 'dokter_id', 'jadwal_id', 'dibayar', 'jenis', 'catatan', 'dibuat_oleh', 'diubah', 'lab', 'jasa_id'],   // v2.7.0: lab = biaya lab per tindakan (tidak pernah ikut kwitansi); jasa_id = Gaji_Bayar yang sudah membayar jasanya
     Cicilan: ['id', 'paket_id', 'ke', 'jatuh_tempo', 'nominal', 'tgl_bayar', 'metode', 'status', 'hari_telat', 'pasien_id', 'pembayaran_id'],
     Pembayaran: ['id', 'ref_id', 'tanggal', 'nominal', 'metode', 'bukti', 'no_kwitansi', 'pasien_id', 'jenis', 'diterima_oleh', 'waktu', 'keterangan'],
     Inventaris: ['id', 'nama', 'kategori', 'stok', 'stok_min', 'satuan', 'kedaluwarsa', 'supplier', 'aktif', 'diubah', 'harga', 'aturan_pakai'],   // v2.0.0: harga jual & aturan pakai (kategori Obat)
     Resep: ['id', 'pasien_id', 'rekam_medis_id', 'jadwal_id', 'tanggal', 'dokter_id', 'item', 'catatan', 'status', 'tagihan_id', 'dibuat_oleh', 'dibuat', 'diserahkan_oleh', 'diserahkan_pada', 'diubah'],   // v2.0.0
     Mutasi_Stok: ['id', 'tanggal', 'barang_id', 'arah', 'jumlah', 'referensi', 'keterangan', 'oleh', 'sisa'],
-    Pengeluaran: ['id', 'tanggal', 'kategori', 'nominal', 'keterangan', 'nota', 'dicatat_oleh'],
+    Pengeluaran: ['id', 'tanggal', 'kategori', 'nominal', 'keterangan', 'nota', 'dicatat_oleh', 'oleh_id', 'dibuat'],   // v2.7.0: oleh_id + dibuat = catatan Uang Kas di Kasir
     Log_WA: ['id', 'waktu', 'pasien_id', 'jenis', 'mode', 'status', 'tujuan', 'pesan', 'ref_id', 'oleh', 'lampiran'],   // v2.6.0: lampiran = tautan gambar QRIS
     Template_WA: ['id', 'jenis', 'isi', 'nama'],
     Audit_Log: ['id', 'waktu', 'pengguna', 'aksi', 'sheet', 'data_id', 'ringkas'],
@@ -107,8 +107,11 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     Percakapan_WA: ['id', 'waktu', 'nomor', 'arah', 'oleh', 'pesan', 'status', 'ref_id'],
     Reservasi_WA: ['id', 'waktu', 'nomor', 'nama', 'kontak', 'tanggal', 'keluhan', 'status', 'pasien_id', 'jadwal_id', 'catatan', 'diproses_oleh', 'diubah',
       'sumber', 'jam', 'durasi', 'dokter_id', 'tindakan_id', 'jenis', 'tipe_pasien', 'tgl_lahir', 'jk', 'alamat', 'alergi', 'nik', 'kunci', 'diberitahu'],   // v2.2.0: reservasi online (jam terisi = slot ditahan)
-    Gaji_Bayar: ['id', 'periode', 'tipe', 'penerima_id', 'nama', 'nominal', 'rincian', 'tanggal', 'dicatat_oleh', 'catatan'],  // v1.8.0
-    Pemasukan_Lain: ['id', 'tanggal', 'kategori', 'nominal', 'keterangan', 'dicatat_oleh']   // v1.9.0: pemasukan selain pembayaran pasien
+    Gaji_Bayar: ['id', 'periode', 'tipe', 'penerima_id', 'nama', 'nominal', 'rincian', 'tanggal', 'dicatat_oleh', 'catatan', 'status', 'cara_bayar', 'sampai'],  // v1.8.0; v2.7.0: status kosong = catatan lama = sudah dibayar; sampai = shift yang berakhir sebelum waktu ini sudah dihitung
+    Pemasukan_Lain: ['id', 'tanggal', 'kategori', 'nominal', 'keterangan', 'dicatat_oleh', 'oleh_id', 'dibuat', 'nota'],   // v1.9.0: pemasukan selain pembayaran pasien
+    /* v2.7.0 (F24): perubahan shift praktik (pengganti / kosong / tambahan) dan rincian jasa yang sudah dikirim ke dokter */
+    Shift_Jasa: ['id', 'tanggal', 'shift', 'dokter_id', 'status', 'pengganti_id', 'catatan', 'dicatat_oleh', 'diubah'],
+    Jasa_Kirim: ['id', 'periode', 'dokter_id', 'nominal', 'sidik', 'isi', 'dikirim', 'dikirim_oleh', 'jawaban', 'pesan', 'dijawab']
   };
   /* Kolom yang wajib berformat teks (nol di depan / tanggal bulan-saja tidak berubah) */
   CC.KOLOM_TEKS = 'semua';
@@ -121,6 +124,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     { id: 'jadwal', label: 'Jadwal', ikon: 'calendar', roles: SEMUA },
     { id: 'pasien', label: 'Pasien', ikon: 'users', roles: SEMUA },
     { id: 'rekam', label: 'Rekam Medis', ikon: 'file-heart', roles: ['owner', 'dokter', 'perawat'] },
+    { id: 'jasa', label: 'Jasa Saya', ikon: 'hand-coins', roles: ['dokter'] },   // v2.7.0: hanya jasa milik dokter itu sendiri
     { id: 'kasir', label: 'Kasir', ikon: 'receipt', roles: ['owner', 'admin'] },
     { id: 'wa', label: 'WhatsApp', ikon: 'message-circle', roles: ['owner', 'admin'] },
     { id: 'inbox', label: 'Pesan Masuk', ikon: 'smartphone', roles: ['owner', 'admin'], induk: 'wa' },   // v2.0.0: tab di menu WhatsApp
@@ -193,7 +197,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     tg_mode: 'perintah',
     db_ingat: '{}',                                                                       // v2.4.0: pengingat database
     maps_url: '', resv_batas_1: '11:00', resv_batas_2: '19:00',                            // v2.3.0: titik Google Maps klinik; jam mulai terakhir reservasi online per shift
-    ai_gaya: 'hangat', ai_instruksi: '', bdh_fee_default: '40', bdh_fee_tindakan: '{}'                                                                   // v1.7.0: bot Telegram untuk non-tim: perintah | ai | campuran
+    ai_gaya: 'hangat', ai_instruksi: '', bdh_fee_default: '40', bdh_fee_tindakan: '{}', gf_nominal: '100000', gf_mulai: '2027-01-01'                                                                   // v1.7.0: bot Telegram untuk non-tim: perintah | ai | campuran
   };
   CC.DEFAULT_SET = DEFAULT_SET;
   /* v1.5.0: SHIFT OPERASIONAL — jadwal praktik dokter per hari boleh berisi kode shift
@@ -440,9 +444,10 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     var kInv = lainMap.kategori_inventaris = lainMap.kategori_inventaris || [];
     if (!kInv.some(function (n) { return kecil(n) === 'obat'; })) kInv.unshift('Obat');            // v2.0.0: kategori wajib untuk modul Obat
     lainMap.metode_bayar = metodeSemua().filter(function (m) { return m.aktif; }).map(function (m) { return m.nama; });
+    var aFee = aturanFee();
     return {
       kategori: kat.map(function (k) { return { id: k.id, nama: k.nama, warna: warnaKategori(k) }; }),
-      tindakan: db().all('Master_Tindakan').filter(aktif).map(function (t) { return { id: t.id, nama: t.nama, kategori_id: t.kategori_id, tarif: num(t.tarif), durasi: num(t.durasi) || 30, durasi_khusus: num(t.durasi_khusus) || 0, perlu_dp: ya(t.perlu_dp), dp: num(t.dp) }; }),
+      tindakan: db().all('Master_Tindakan').filter(aktif).map(function (t) { return { id: t.id, nama: t.nama, kategori_id: t.kategori_id, tarif: num(t.tarif), durasi: num(t.durasi) || 30, durasi_khusus: num(t.durasi_khusus) || 0, perlu_dp: ya(t.perlu_dp), dp: num(t.dp), pakai_lab: pakaiLab(aFee.tindakan[t.id]), satuan: CC.satuanTindakan(t.nama) }; }),
       dokter: db().all('Dokter').filter(function (d) { return d.status === 'Aktif'; }).map(function (d) { return { id: d.id, nama: d.nama, gelar: d.gelar, spesialisasi: d.spesialisasi, foto: d.foto, warna: d.warna || '#4E7A93', durasi_slot: num(d.durasi_slot) || DURASI_BAWAAN }; }),
       lain: lainMap
     };
@@ -660,13 +665,20 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
   /* =====================================================================
    * REKAM MEDIS (baru + riwayat lama) — PRD F4 & F4a
    * ===================================================================== */
+  /* v2.7.0: biaya lab hanya ikut untuk Owner dan dokter yang menangani; perawat & admin tidak menerimanya */
+  function rincianRM(r, u) {
+    var rin = json(r.rincian_tindakan, []), boleh = u && r.tagihan_id && (u.r === 'owner' || (u.r === 'dokter' && r.dokter_id === u.f)), t = boleh ? db().get('Tagihan', r.tagihan_id) : null;
+    if (!t || !(str(t.lab) || str(t.jasa_id))) return rin;
+    var lab = json(t.lab, {});
+    return rin.map(function (x) { var l = lab[x.id], o = Object.assign({}, x); if (l) o.lab = num(l.n); if (str(t.jasa_id) || (l && l.p !== 'dokter')) o.lab_kunci = true; return o; });
+  }
   function ringkasRM(r, dMap, u, rMap) {
     var d = dMap[r.dokter_id];
     var milik = u && (u.r === 'owner' && r.jenis === 'Riwayat Lama' || (u.r === 'dokter' && (r.dokter_id === u.f || r.jenis === 'Riwayat Lama')));
     return {
       id: r.id, pasien_id: r.pasien_id, jenis: r.jenis, tgl_tindakan: r.tgl_tindakan, tgl_input: r.tgl_input,
       dokter_id: r.dokter_id, dokter: d ? namaDokter(d) : str(r.dokter_nama_tertulis), dokter_foto: d ? d.foto : '', dokter_warna: d ? d.warna : '',
-      dokter_nama_tertulis: r.dokter_nama_tertulis, keluhan: r.keluhan, objektif: r.objektif || '', diagnosa: r.diagnosa, rincian_tindakan: json(r.rincian_tindakan, []), tagihan_id: r.tagihan_id || '', jadwal_id: r.jadwal_id || '', tindakan: r.tindakan, tindakan_kode: str(r.tindakan_kode).split(',').filter(String),
+      dokter_nama_tertulis: r.dokter_nama_tertulis, keluhan: r.keluhan, objektif: r.objektif || '', diagnosa: r.diagnosa, rincian_tindakan: rincianRM(r, u), tagihan_id: r.tagihan_id || '', jadwal_id: r.jadwal_id || '', tindakan: r.tindakan, tindakan_kode: str(r.tindakan_kode).split(',').filter(String),
       gigi: r.gigi, catatan: r.catatan, sumber: r.sumber, lampiran: json(r.lampiran, []), diinput_oleh: r.diinput_oleh, bisa_ubah: !!milik,
       resep: rMap && rMap[r.id] ? ringkasResep(rMap[r.id]) : null
     };
@@ -714,13 +726,18 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
         catatan: str(d.catatan), sumber: jenis === 'Baru' ? 'Sistem' : str(d.sumber), lampiran: JSON.stringify(lampiran), diubah: env().nowStr()
       };
       // Harga tindakan: bawaan dari master tarif, boleh disesuaikan dokter (tidak mengubah master)
-      var rincian = [];
+      var rincian = [], labKirim = {};
       if (jenis === 'Baru') {
-        var hargaKirim = {}; (Array.isArray(d.rincian_tindakan) ? d.rincian_tindakan : json(d.rincian_tindakan, [])).forEach(function (x) { if (x && x.id) hargaKirim[str(x.id)] = x.harga; });
+        var hargaKirim = {}; (Array.isArray(d.rincian_tindakan) ? d.rincian_tindakan : json(d.rincian_tindakan, [])).forEach(function (x) { if (x && x.id) hargaKirim[str(x.id)] = x; });
+        var qtyLama = {}, rmLama = str(d.id) ? db().get('Rekam_Medis', str(d.id)) : null; if (rmLama) json(rmLama.rincian_tindakan, []).forEach(function (x) { qtyLama[x.id] = num(x.qty) || 1; });
         kode.forEach(function (k) {
-          var h = hargaKirim[k] === undefined || hargaKirim[k] === '' ? num(tMap[k].tarif) : num(hargaKirim[k]);
+          var kirim = hargaKirim[k] || {}, h = kirim.harga === undefined || kirim.harga === '' ? num(tMap[k].tarif) : num(kirim.harga);
+          var q = kirim.qty === undefined || kirim.qty === '' ? qtyLama[k] || 1 : Number(kirim.qty);                // v2.7.0: jumlah gigi / kali
+          if (!(q >= 1 && q <= 99 && q === Math.round(q))) { f.rincian_tindakan = 'Jumlah tindakan 1 sampai 99'; q = 1; }
+          if (kirim.lab !== undefined && str(kirim.lab) === '') labKirim[k] = null;
+          else if (kirim.lab !== undefined) { if (num(kirim.lab) < 0) f.rincian_tindakan = 'Biaya lab tidak boleh negatif'; labKirim[k] = Math.round(num(kirim.lab)); }
           if (h < 0) f.rincian_tindakan = 'Harga tindakan tidak boleh negatif';
-          rincian.push({ id: k, nama: tMap[k].nama, harga: Math.max(0, Math.round(h)), qty: 1 });
+          rincian.push({ id: k, nama: tMap[k].nama, harga: Math.max(0, Math.round(h)), qty: q });
         });
         if (Object.keys(f).length) throw galat('VALIDATION', 'Periksa kembali isian yang ditandai.', f);
         row.rincian_tindakan = JSON.stringify(rincian);
@@ -739,7 +756,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
         if (row.rincian_tindakan && lama.jenis === 'Baru') {
           var rsLama = petaResep()[lamaId], obat = resep ? resep.item : rsLama ? json(rsLama.item, []) : [];
           if (resep) simpanResep(ctx, lama, resep, rsLama);
-          lama.tagihan_id = tagihanDariRM(ctx, lama, rincian.concat(obatTagihan(obat)), lama.jadwal_id); row.tagihan_id = lama.tagihan_id;
+          lama.tagihan_id = tagihanDariRM(ctx, lama, rincian.concat(obatTagihan(obat)), lama.jadwal_id); row.tagihan_id = lama.tagihan_id; simpanLabDokter(ctx, row.tagihan_id, labKirim);
           if (resep) { var rsKini = petaResep()[lamaId]; if (rsKini) db().update('Resep', rsKini.id, { tagihan_id: row.tagihan_id }); }
         }
         db().update('Rekam_Medis', lamaId, row);
@@ -755,7 +772,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       }
       var stokTerpakai = [];
       if (jenis === 'Baru') { 
-        row.tagihan_id = tagihanDariRM(ctx, row, rincian.concat(resep ? obatTagihan(resep.item) : []), row.jadwal_id); stokTerpakai = potongStokRM(ctx, row, kode);
+        row.tagihan_id = tagihanDariRM(ctx, row, rincian.concat(resep ? obatTagihan(resep.item) : []), row.jadwal_id); simpanLabDokter(ctx, row.tagihan_id, labKirim); stokTerpakai = potongStokRM(ctx, row, rincian);
         if (resep) stokTerpakai = stokTerpakai.concat(simpanResep(ctx, row, resep, null));
       }
       db().insert('Rekam_Medis', [row]);
@@ -925,7 +942,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
    * ===================================================================== */
   var JENIS_BERKAS = {
     pasien: ['owner', 'dokter', 'perawat'], riwayat_lama: ['owner', 'dokter', 'perawat', 'admin'],
-    logo: ['owner'], qris: ['owner'], dokter: ['owner', 'dokter'], pegawai: ['owner', 'perawat', 'admin'], bukti: ['owner', 'admin'], nota: ['owner', 'bendahara']
+    logo: ['owner'], qris: ['owner'], dokter: ['owner', 'dokter'], pegawai: ['owner', 'perawat', 'admin'], bukti: ['owner', 'admin'], nota: ['owner', 'bendahara', 'admin']   // v2.7.0: admin untuk Uang Kas
   };
   aksi('berkas.unggah', {
     tulis: true, tanpaKunci: true, fn: function (ctx, p) {
@@ -945,7 +962,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
   aksi('berkas.ambil', {
     roles: ['owner', 'dokter', 'perawat', 'admin', 'bendahara'], fn: function (ctx, p) {
       // v1.9.0: Bendahara hanya boleh membuka nota pengeluaran
-      if (ctx.u.r === 'bendahara' && !db().all('Pengeluaran').some(function (x) { return str(x.nota) && str(x.nota) === str(p.id); })) throw galat('FORBIDDEN', 'Bendahara hanya dapat membuka nota pengeluaran.');
+      if (ctx.u.r === 'bendahara' && !db().all('Pengeluaran').concat(db().all('Pemasukan_Lain')).some(function (x) { return str(x.nota) && str(x.nota) === str(p.id); })) throw galat('FORBIDDEN', 'Bendahara hanya dapat membuka nota pengeluaran dan pemasukan lain.');
       return env().drive.ambil(str(p.id));   // adaptor memastikan berkas berada di folder MDCMS
     }
   });
@@ -1182,7 +1199,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
         var o = pilih(d, CC.SKEMA.Dokter), jp = json(d.jadwal_praktik, {});
         // v1.5.0: shift_praktik = nilai asli (kode shift / jam), jadwal_praktik = jam hasil terjemahan, praktik_teks = label tampilan
         o.shift_praktik = jp; o.jadwal_praktik = {}; o.praktik_teks = {};
-        Object.keys(jp).forEach(function (h) { o.jadwal_praktik[h] = jamPraktik(jp[h], sj); o.praktik_teks[h] = teksPraktik(jp[h], sj); }); o.nama_lengkap = namaDokter(d); o.akun = owner ? akunUntuk(d.pengguna_id) : null; if (!owner) { delete o.pengguna_id; } return o;
+        Object.keys(jp).forEach(function (h) { o.jadwal_praktik[h] = jamPraktik(jp[h], sj); o.praktik_teks[h] = teksPraktik(jp[h], sj); }); o.nama_lengkap = namaDokter(d); o.akun = owner ? akunUntuk(d.pengguna_id) : null; delete o.jadwal_riwayat; if (!owner) { delete o.pengguna_id; } return o;
       });
       var peg = (owner || u.r === 'admin' || u.r === 'perawat') ? db().all('Pegawai').filter(function (g) { return owner || g.status === 'Aktif'; }).map(function (g) {
         var o = pilih(g, CC.SKEMA.Pegawai); o.jabatan = jabatanNorm(o.jabatan); o.akun = owner ? akunUntuk(g.pengguna_id) : null; if (!owner) delete o.pengguna_id; return o;
@@ -1262,6 +1279,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       }
       if (lamaId) {
         var lama = db().get(tab, lamaId); if (!lama) throw galat('NOT_FOUND', 'Data tidak ditemukan.');
+        if (tipe === 'dokter' && row.jadwal_praktik !== undefined && lama.status === 'Aktif') catatJadwalLama(row, lama, row.jadwal_praktik);
         db().update(tab, lamaId, row);
         if (owner && lama.pengguna_id && p.akun_ubah) ubahAkun(ctx, lama.pengguna_id, p.akun_ubah);
         if (owner && lama.pengguna_id && row.nama) db().update('Pengguna', lama.pengguna_id, { nama: (tipe === 'dokter' ? row.gelar + ' ' : '') + row.nama });
@@ -1280,6 +1298,20 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       return { id: row.id };
     }
   });
+
+  /* v2.7.0: jadwal praktik yang berlaku sampai kemarin disimpan, supaya shift (dan GF) hari-hari yang sudah lewat tidak ikut berubah. */
+  function catatJadwalLama(patch, lama, baru) {
+    var dulu = lama.status === 'Aktif' ? str(lama.jadwal_praktik) || '{}' : '{}', kemarin = tambahHari(env().today(), -1);
+    if (JSON.stringify(json(dulu, {})) === JSON.stringify(json(baru, {}))) return patch;
+    var r = json(lama.jadwal_riwayat, []); if (!Array.isArray(r)) r = [];
+    if (!r.length || r[r.length - 1].sampai < kemarin) r.push({ sampai: kemarin, jp: json(dulu, {}) });   // diubah dua kali di hari yang sama: yang berlaku sampai kemarin tetap yang pertama
+    patch.jadwal_riwayat = JSON.stringify(r.slice(-60)); return patch;
+  }
+  function jadwalPada(d, tgl) {
+    var r = json(d.jadwal_riwayat, []); if (!Array.isArray(r)) r = [];
+    for (var i = 0; i < r.length; i++) if (tgl <= r[i].sampai) return r[i].jp || {};
+    return d.status === 'Aktif' ? json(d.jadwal_praktik, {}) : {};
+  }
 
   function punyaRiwayat(tipe, r) {
     if (tipe === 'dokter') {
@@ -1306,7 +1338,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       }
       var akun = r.pengguna_id ? db().get('Pengguna', r.pengguna_id) : null;
       if (punyaRiwayat(tipe, r)) {
-        db().update(tab, r.id, { status: 'Diarsipkan', diubah: env().nowStr() });
+        db().update(tab, r.id, tipe === 'dokter' ? catatJadwalLama({ status: 'Diarsipkan', diubah: env().nowStr() }, r, '{}') : { status: 'Diarsipkan', diubah: env().nowStr() });
         if (akun) { db().update('Pengguna', akun.id, { aktif: 'Tidak' }); cabutSesi(akun.id); }
         audit(ctx, 'ARSIPKAN', tab, r.id, r.nama);
         return { hasil: 'arsip', pesan: r.nama + ' sudah punya riwayat, jadi diarsipkan. Namanya tetap tampil di data lama dan akun login dinonaktifkan.' };
@@ -1321,7 +1353,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
   aksi('tim.pulihkan', {
     roles: ['owner'], tulis: true, fn: function (ctx, p) {
       var tab = p.tipe === 'dokter' ? 'Dokter' : 'Pegawai', r = db().get(tab, str(p.id)); if (!r) throw galat('NOT_FOUND', 'Data tidak ditemukan.');
-      db().update(tab, r.id, { status: 'Aktif', diubah: env().nowStr() });
+      db().update(tab, r.id, tab === 'Dokter' ? catatJadwalLama({ status: 'Aktif', diubah: env().nowStr() }, r, r.jadwal_praktik) : { status: 'Aktif', diubah: env().nowStr() });
       if (r.pengguna_id && db().get('Pengguna', r.pengguna_id)) db().update('Pengguna', r.pengguna_id, { aktif: 'Ya' });
       audit(ctx, 'PULIHKAN', tab, r.id, r.nama);
       return { id: r.id };
@@ -1331,7 +1363,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     roles: ['owner'], tulis: true, fn: function (ctx, p) {
       var tab = p.tipe === 'dokter' ? 'Dokter' : 'Pegawai', r = db().get(tab, str(p.id)); if (!r) throw galat('NOT_FOUND', 'Data tidak ditemukan.');
       var status = p.aktif ? 'Aktif' : 'Nonaktif';
-      db().update(tab, r.id, { status: status, diubah: env().nowStr() });
+      db().update(tab, r.id, tab === 'Dokter' ? catatJadwalLama({ status: status, diubah: env().nowStr() }, r, p.aktif ? r.jadwal_praktik : '{}') : { status: status, diubah: env().nowStr() });
       if (r.pengguna_id && db().get('Pengguna', r.pengguna_id)) { db().update('Pengguna', r.pengguna_id, { aktif: p.aktif ? 'Ya' : 'Tidak' }); if (!p.aktif) cabutSesi(r.pengguna_id); }
       audit(ctx, status.toUpperCase(), tab, r.id, r.nama);
       return { id: r.id, status: status };
@@ -1797,7 +1829,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
    * PENGINGAT WHATSAPP — PRD F7 (pola gas-notifikasi-wa-crm)
    * Semi-otomatis: tombol wa.me berisi teks. Otomatis: antrean → pemicu Fonnte.
    * ===================================================================== */
-  var LABEL_WA = { h1: 'Pengingat H-1 jadwal', kontrol: 'Kontrol rutin', pelunasan: 'Pengingat pelunasan', jadwal_baru: 'Konfirmasi jadwal baru', bayar: 'Terima kasih & kwitansi', rekening: 'Nomor rekening', qris: 'QRIS', resv_ok: 'Reservasi dikonfirmasi', resv_tolak: 'Reservasi: pilih jam lain', resv_pilih: 'Minta pasien memilih jam', resv_chat: 'Chat soal reservasi', resv_bagi: 'Bagikan tautan reservasi', resv_catat: 'Reservasi lewat chat tercatat', resv_ajakan: 'Ajakan reservasi (tambahan balasan AI)', lokasi: 'Titik lokasi (tambahan balasan AI)', ai_tunggu: 'Balasan "akan dibalas staf"', tanya_klinik: 'Pasien bertanya ke klinik', uji_wa: 'Pesan tes WhatsApp', db_sepi: 'Pengingat database (Owner)', db_putus: 'Database tidak bisa dihubungi (Owner)', db_uji: 'Tes pengingat database (Owner)', bebas: 'Pesan bebas' };
+  var LABEL_WA = { h1: 'Pengingat H-1 jadwal', kontrol: 'Kontrol rutin', pelunasan: 'Pengingat pelunasan', jadwal_baru: 'Konfirmasi jadwal baru', bayar: 'Terima kasih & kwitansi', rekening: 'Nomor rekening', qris: 'QRIS', resv_ok: 'Reservasi dikonfirmasi', resv_tolak: 'Reservasi: pilih jam lain', resv_pilih: 'Minta pasien memilih jam', resv_chat: 'Chat soal reservasi', resv_bagi: 'Bagikan tautan reservasi', resv_catat: 'Reservasi lewat chat tercatat', resv_ajakan: 'Ajakan reservasi (tambahan balasan AI)', lokasi: 'Titik lokasi (tambahan balasan AI)', ai_tunggu: 'Balasan "akan dibalas staf"', tanya_klinik: 'Pasien bertanya ke klinik', uji_wa: 'Pesan tes WhatsApp', db_sepi: 'Pengingat database (Owner)', db_putus: 'Database tidak bisa dihubungi (Owner)', db_uji: 'Tes pengingat database (Owner)', jasa_dokter: 'Rincian jasa dokter', bebas: 'Pesan bebas' };
   var LABEL_WA_LAMA = { cicilan_h3: 'Cicilan H-3 (lama)', cicilan_h0: 'Cicilan hari-H (lama)', tunggakan: 'Tunggakan (lama)' };   // riwayat v1.x saja
   function isiTemplate(isi, v) {
     isi = str(isi);
@@ -1848,7 +1880,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
   aksi('wa.data', {
     roles: KASIR, fn: function (ctx) {
       var s = pengaturan(), pMap = petaPasien();
-      var log = db().all('Log_WA').slice(-150).reverse().map(function (l) { var x = pMap[l.pasien_id] || {}; return { id: l.id, waktu: l.waktu, pasien: x.nama || '-', jenis: LABEL_WA[l.jenis] || LABEL_WA_LAMA[l.jenis] || l.jenis, mode: l.mode, status: l.status, tujuan: l.tujuan, pesan: l.pesan, oleh: l.oleh }; });
+      var log = db().all('Log_WA').filter(function (l) { return ctx.u.r === 'owner' || l.jenis !== 'jasa_dokter'; }).slice(-150).reverse().map(function (l) { var x = pMap[l.pasien_id] || {}; return { id: l.id, waktu: l.waktu, pasien: x.nama || '-', jenis: LABEL_WA[l.jenis] || LABEL_WA_LAMA[l.jenis] || l.jenis, mode: l.mode, status: l.status, tujuan: l.tujuan, pesan: l.pesan, oleh: l.oleh }; });
       return {
         mode: s.mode_wa === 'otomatis' ? 'otomatis' : 'semi', token_ada: !!env().prop('FONNTE_TOKEN'), demo: !!env().demo,
         antrean: kandidatWA(), template: daftarTemplate(),
@@ -1972,7 +2004,8 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     ['uji_wa', '✅ Hore, WhatsApp {nama_klinik} sudah tersambung. Ini cuma pesan tes ya.'],
     ['db_sepi', 'Halo 😊 Sudah {hari} hari belum ada data yang ditambah atau diubah di aplikasi {nama_klinik}. Paket gratis Supabase menjeda database yang sepi selama 7 hari.\n\nYuk buka aplikasi, lalu tambah atau ubah satu data, misalnya konfirmasi reservasi atau perbarui stok:\n{link_aplikasi}'],
     ['db_putus', 'Halo, database Supabase {nama_klinik} lagi tidak bisa dihubungi. Kemungkinan proyeknya sedang dijeda.\n\n1. Buka https://supabase.com/dashboard, pilih proyek klinik, lalu tekan Resume project.\n2. Kalau mendesak, buka aplikasi, menu Integrasi, tab Database, lalu tekan Kembali ke Spreadsheet.\n\n{link_aplikasi}'],
-    ['db_uji', 'Halo 😊 Ini cuma pesan tes. Pengingat database {nama_klinik} nanti dikirim ke sini kalau datanya lama tidak diubah.']
+    ['db_uji', 'Halo 😊 Ini cuma pesan tes. Pengingat database {nama_klinik} nanti dikirim ke sini kalau datanya lama tidak diubah.'],
+    ['jasa_dokter', 'Halo {nama}, ini rincian jasa bulan *{periode}* ya 😊\n\n{rincian}\n\nTotal dibayar pasien: Rp{dibayar_pasien}\nBiaya lab: Rp{biaya_lab}\nBHP: Rp{bhp}\nBiaya tindakan: Rp{biaya_tindakan}\nGF ({jumlah_shift} shift): Rp{gf}\n*Jasa dokter: Rp{total}*\n\nIni belum dibayarkan. Mohon dicek dulu ya, Dok. Kalau sudah sesuai, tekan "Sudah sesuai" di menu Jasa Saya. Terima kasih 🙏\n{nama_klinik}']
   ];
   var INFO_TPL = {
     h1: ['Sehari (atau beberapa hari) sebelum jadwal', 'nama tanggal jam dokter nama_klinik'], kontrol: ['Saat pasien waktunya kontrol rutin', 'nama nama_klinik'],
@@ -1985,7 +2018,8 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
     resv_bagi: ['Tombol Kirim lewat WA di menu Reservasi', 'link_reservasi nama_klinik', 'link_reservasi'], resv_catat: ['Balasan otomatis setelah reservasi lewat chat lengkap', 'nama tanggal keluhan kontak status jam_operasional nama_klinik'],
     resv_ajakan: ['Ditambahkan di akhir balasan AI saat pasien ingin reservasi', 'link_reservasi', 'link_reservasi'], lokasi: ['Ditambahkan di akhir balasan AI saat pasien bertanya lokasi', 'link_maps', 'link_maps'],
     ai_tunggu: ['Balasan otomatis saat AI tidak bisa menjawab', 'nama_klinik jam_operasional'], tanya_klinik: ['Teks awal tombol Chat klinik di halaman reservasi pasien', 'tanggal jam dokter nama_klinik'],
-    uji_wa: ['Pesan tes di Integrasi → WhatsApp', 'nama_klinik'], db_sepi: ['Pengingat ke Owner saat data lama tidak diubah', 'hari link_aplikasi nama_klinik'], db_putus: ['Kabar ke Owner saat database tidak bisa dihubungi', 'link_aplikasi nama_klinik'], db_uji: ['Pesan tes di Integrasi → Database', 'nama_klinik']
+    uji_wa: ['Pesan tes di Integrasi → WhatsApp', 'nama_klinik'], db_sepi: ['Pengingat ke Owner saat data lama tidak diubah', 'hari link_aplikasi nama_klinik'], db_putus: ['Kabar ke Owner saat database tidak bisa dihubungi', 'link_aplikasi nama_klinik'], db_uji: ['Pesan tes di Integrasi → Database', 'nama_klinik'],
+    jasa_dokter: ['Tombol Kirim rincian ke dokter di Bendahara. Tanpa nama pasien', 'nama periode rincian dibayar_pasien biaya_lab bhp biaya_tindakan jumlah_shift gf total link_aplikasi nama_klinik', 'total']
   };
   /* Isi bawaan versi sebelumnya. Baris yang masih persis sama = belum pernah diubah Owner → ditampilkan dan dikirim memakai bawaan baru.
      Yang sudah diubah Owner tidak pernah ditimpa. */
@@ -2018,7 +2052,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
   };
   function pesanTpl(jenis, v) { var s = pengaturan(); return isiTemplate(templateJenis(jenis), Object.assign({ nama_klinik: s.nama_klinik, jam_operasional: s.jam_operasional || 'jam operasional' }, v)); }
   CC.pesanTpl = pesanTpl;
-  var VARIABEL_WA = ['{nama}', '{nama_klinik}', '{tanggal}', '{jam}', '{dokter}', '{nominal}', '{untuk}', '{bank}', '{nomor_rekening}', '{atas_nama}', '{link_qris}', '{no_kwitansi}', '{metode}', '{rincian}', '{status_bayar}', '{link_kwitansi}', '{status}', '{keluhan}', '{kontak}', '{jam_operasional}', '{link_reservasi}', '{link_maps}', '{hari}', '{link_aplikasi}'];
+  var VARIABEL_WA = ['{nama}', '{nama_klinik}', '{tanggal}', '{jam}', '{dokter}', '{nominal}', '{untuk}', '{bank}', '{nomor_rekening}', '{atas_nama}', '{link_qris}', '{no_kwitansi}', '{metode}', '{rincian}', '{status_bayar}', '{link_kwitansi}', '{status}', '{keluhan}', '{kontak}', '{jam_operasional}', '{link_reservasi}', '{link_maps}', '{hari}', '{link_aplikasi}', '{periode}', '{dibayar_pasien}', '{biaya_lab}', '{bhp}', '{biaya_tindakan}', '{jumlah_shift}', '{gf}', '{total}'];
   var NOTIF_AWAL = { aktif: { h1: true, kontrol: true, pelunasan: true, jadwal_baru: false, bayar: true }, hari_jadwal: 1, hari_pelunasan: 14, kirim_harian: false, jam_kirim: 8 };
   function notifWA(s) {
     var o = json((s || pengaturan()).wa_notif, {}) || {}, a = o.aktif || {}, h = { aktif: {} };
@@ -2258,31 +2292,191 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
   function aturanFee() {
     var s = pengaturan(), def = Math.min(100, Math.max(0, Math.round(num(s.bdh_fee_default)))), t = {};
     try { t = JSON.parse(str(s.bdh_fee_tindakan) || '{}') || {}; } catch (e) { t = {}; }
-    return { default: def, tindakan: t };
+    return { default: def, tindakan: t, gf: Math.max(0, Math.round(num(s.gf_nominal))), gf_mulai: validTanggal(str(s.gf_mulai)) ? str(s.gf_mulai) : DEFAULT_SET.gf_mulai };
   }
-  /** Jasa dokter per periode: (harga − biaya lab per satuan) × persen. Persen per tindakan atau bawaan. Dihitung dari tagihan non-batal, tanggal tindakan dalam periode. */
-  function hitungFee(per) {
-    var a = aturanFee(), dk = petaDokter(), hasil = {};
-    db().all('Tagihan').forEach(function (t) {
-      if (!t.dokter_id || str(t.status) === 'Batal' || !dalamPeriode(t.tanggal, per)) return;
-      var rinc = []; try { rinc = JSON.parse(str(t.rincian) || '[]') || []; } catch (e) { rinc = []; }
-      var o = hasil[t.dokter_id] = hasil[t.dokter_id] || { dokter_id: t.dokter_id, nama: dk[t.dokter_id] ? dk[t.dokter_id].nama : '(dihapus)', kotor: 0, lab: 0, fee: 0, baris: [] };
-      rinc.forEach(function (x) {
-        if (str(x.id).indexOf('OBT:') === 0) return;                 // v2.0.0: penjualan obat bukan jasa dokter
-        var qty = Math.max(1, num(x.qty) || 1), harga = num(x.harga) * qty, cfg = a.tindakan[x.id] || {};
-        var persen = cfg.persen != null ? Math.min(100, Math.max(0, num(cfg.persen))) : a.default;
-        var lab = Math.max(0, num(cfg.lab)) * qty, fee = Math.round(Math.max(0, harga - lab) * persen / 100);
-        o.kotor += harga; o.lab += lab; o.fee += fee;
-        o.baris.push({ tindakan: str(x.nama), kode: str(x.id), harga: harga, lab: lab, persen: persen, fee: fee });
+  /* v2.7.0: "biaya lab" di aturan lama = tindakan itu memakai lab. Angkanya tidak dipakai lagi, tetapi biaya lab per pasien wajib diisi
+     sebelum jasanya bisa dibayar, supaya klinik tidak membayar jasa yang belum dikurangi lab. */
+  function pakaiLab(c) { return !!c && (c.plab === undefined ? num(c.lab) > 0 : ya(c.plab)); }
+  CC.satuanTindakan = function (nama) { return /tambal|cabut|pencabutan|odontek|crown|mahkota|veneer|gigi tiruan|jaket|saluran akar|psa|implan|inlay|onlay|bridge|pasak|pulp|fissure|sealant|restorasi/i.test(str(nama)) ? 'gigi' : 'kali'; };
+
+  /* =====================================================================
+   * JASA DOKTER v2.7.0 (PRD F24)
+   *  - jasa tindakan = (harga setelah diskon − biaya lab − BHP × jumlah) × persen, minimal 0, hanya dari tagihan LUNAS.
+   *  - GF shift = batas minimal − biaya tindakan shift itu (termasuk yang belum lunas), minimal 0, hanya shift yang sudah lewat.
+   *  - Satu tagihan hanya bisa dibayar jasanya sekali: Tagihan.jasa_id menyimpan pembayarannya.
+   *  - Yang belum terbayar saat bulannya ditutup (lunas belakangan, shift setelah hari pembayaran) masuk bulan berikutnya yang belum dibayar.
+   * ===================================================================== */
+  function sudahDibayar(g) { return num(g.nominal) > 0 && str(g.status) !== 'Belum dibayar'; }     // status kosong = catatan sebelum v2.7.0
+  function hargaRinc(x) { return num(x.harga) * (num(x.qty) || 1); }
+  /* Jasa tiap tindakan dalam satu tagihan. Diskon dibagi ke tindakan (bukan obat) sebanding harganya, selisih pembulatan masuk ke tindakan terakhir. */
+  function jasaTagihan(t, a) {
+    var rin = json(t.rincian, []), lab = json(t.lab, {}), tdk = (Array.isArray(rin) ? rin : []).filter(function (x) { return str(x.id).indexOf('OBT:') !== 0; });
+    var sub = tdk.reduce(function (n, x) { return n + hargaRinc(x); }, 0), diskon = Math.min(sub, Math.max(0, num(t.diskon))), sisa = diskon;
+    return tdk.map(function (x, i) {
+      var c = a.tindakan[x.id] || {}, qty = Math.max(1, num(x.qty) || 1), penuh = hargaRinc(x), pot = i === tdk.length - 1 ? sisa : sub ? Math.round(diskon * penuh / sub) : 0; pot = Math.min(pot, sisa, penuh); sisa -= pot;
+      var l = lab[x.id], pakai = pakaiLab(c), persen = c.persen != null && c.persen !== '' ? Math.min(100, Math.max(0, num(c.persen))) : a.default;
+      var bhp = Math.max(0, num(c.bhp)) * qty, nLab = l ? Math.max(0, num(l.n)) : 0, bayar = penuh - pot;
+      return { kode: str(x.id), tindakan: str(x.nama), qty: qty, harga: penuh, diskon: pot, bayar: bayar, lab: nLab, lab_isi: !!l, pakai_lab: pakai || !!l, kosong: pakai && !l && bayar > 0, bhp: bhp, persen: persen, fee: Math.round(Math.max(0, bayar - nLab - bhp) * persen / 100) };
+    });
+  }
+  function simpanLab(ctx, t, tid, n) {
+    var lab = json(t.lab, {}); if (n === null) delete lab[tid]; else lab[tid] = { n: n, p: ctx.u.r, o: ctx.u.n };
+    db().update('Tagihan', t.id, { lab: Object.keys(lab).length ? JSON.stringify(lab) : '', diubah: env().nowStr() });
+  }
+  /* Dari rekam medis: dokter boleh mengisi/mengubah, tetapi angka yang sudah diisi Owner/Bendahara atau yang sudah dibayar tidak ditimpa. */
+  function simpanLabDokter(ctx, tagihanId, labKirim) {
+    var t = tagihanId ? db().get('Tagihan', tagihanId) : null; if (!t || str(t.jasa_id) || !Object.keys(labKirim).length) return;
+    var a = aturanFee(), bayar = petaBayarJasa(), beku = jasaTerbayar(t, t.dokter_id, bayar);
+    if (beku) return;
+    Object.keys(labKirim).forEach(function (k) { var l = json(t.lab, {})[k]; if (!pakaiLab(a.tindakan[k]) && !l) return; if (l && (l.p !== 'dokter' || num(l.n) === labKirim[k])) return; simpanLab(ctx, t, k, labKirim[k]); });
+  }
+  /* { dokter: { periode: baris Gaji_Bayar } } yang benar-benar sudah dibayar */
+  function petaBayarJasa() {
+    var m = {}; db().all('Gaji_Bayar').forEach(function (g) { if (g.tipe === 'dokter' && sudahDibayar(g)) (m[g.penerima_id] = m[g.penerima_id] || {})[str(g.periode)] = g; }); return m;
+  }
+  function batasShift(g) { return str(g.sampai) || str(g.tanggal).slice(0, 10) + ' 23:59:59'; }
+  /* Sudah dibayar jasanya? Lewat jasa_id, atau lewat catatan bayar sebelum v2.7.0 (dulu semua tagihan bulan itu ikut dihitung). */
+  function jasaTerbayar(t, dokterId, bayar) {
+    if (str(t.jasa_id)) return db().get('Gaji_Bayar', str(t.jasa_id)) || { id: str(t.jasa_id) };
+    var g = (bayar[dokterId] || {})[str(t.tanggal).slice(0, 7)];
+    return g && !str(g.sampai) && str(t.dibuat || t.tanggal).slice(0, 10) <= str(g.tanggal).slice(0, 10) ? g : null;
+  }
+  function urutJam(jam) { var x = str(jam).split('-'); return [str(x[0]), str(x[1])]; }
+  /* Shift praktik satu bulan: otomatis dari jadwal praktik, lalu perubahan dari Shift_Jasa. */
+  function shiftBulan(per) {
+    var today = env().today(), now = env().nowStr(), sj = shiftJam(), out = [], peta = {}, dMap = petaDokter(), ubah = {}, tambah = [];
+    db().all('Shift_Jasa').forEach(function (x) { if (str(x.tanggal).slice(0, 7) !== per) return; if (x.status === 'tambah') tambah.push(x); else ubah[x.id] = x; });
+    function buat(d, tgl, kode, jam, dasar) {
+      var u = urutJam(jam), kunci = 'SHF-' + tgl + '-' + (CC.SHIFT_KODE[kode] ? kode : 'J') + '-' + d.id; if (peta[kunci] || !u[1]) return;
+      var o = { id: kunci, tanggal: tgl, shift: kode, label: CC.SHIFT_KODE[kode] || jam.replace('-', ' - '), mulai: u[0], selesai: u[1], asal: d.id, dokter_id: d.id, status: dasar, catatan: '', lewat: tgl + ' ' + u[1] <= now, tagihan: [] };
+      peta[kunci] = o; out.push(o);
+    }
+    for (var t = per + '-01'; t.slice(0, 7) === per && t <= today; t = tambahHari(t, 1)) {
+      var h = HARI[new Date(t + 'T00:00:00Z').getUTCDay()];
+      Object.keys(dMap).forEach(function (id0) {
+        var d = dMap[id0], v = str(jadwalPada(d, t)[h]); if (!v) return;
+        if (v === 'S12') { buat(d, t, 'S1', sj.S1, 'praktik'); buat(d, t, 'S2', sj.S2, 'praktik'); } else buat(d, t, v, jamPraktik(v, sj), 'praktik');
+      });
+    }
+    tambah.forEach(function (x) { var d = dMap[x.dokter_id]; if (d && str(x.tanggal) <= today && sj[x.shift]) { buat(d, str(x.tanggal), x.shift, sj[x.shift], 'tambah'); var o = peta['SHF-' + x.tanggal + '-' + x.shift + '-' + d.id]; if (o) { o.catatan = str(x.catatan); if (o.status === 'tambah') o.tambahan = x.id; } } });
+    out.forEach(function (o) {
+      var x = ubah[o.id]; if (!x) return; o.catatan = str(x.catatan);
+      if (x.status === 'kosong') o.status = 'kosong';
+      else if (x.status === 'ganti' && dMap[x.pengganti_id]) { o.status = 'ganti'; o.dokter_id = x.pengganti_id; }
+    });
+    // Pengganti yang di jam sama juga punya shift sendiri: satu orang satu GF. Tindakannya digabung ke shift miliknya.
+    out.forEach(function (o) {
+      if (o.status !== 'ganti') return;
+      var s = out.filter(function (y) { return y !== o && y.tanggal === o.tanggal && y.dokter_id === o.dokter_id && y.status !== 'kosong' && (y.status !== 'ganti' || y.id < o.id) && y.mulai < o.selesai && o.mulai < y.selesai; })[0];
+      if (s) o.gabung = s;
+    });
+    return out;
+  }
+  function jamTagihan(t) {
+    var j = str(t.jadwal_id) ? db().get('Jadwal', str(t.jadwal_id)) : null;
+    if (j && str(j.tanggal) === str(t.tanggal) && str(j.jam)) return str(j.jam).slice(0, 5);
+    var d = str(t.dibuat); return d.slice(0, 10) === str(t.tanggal) ? d.slice(11, 16) : '';
+  }
+  /* Tindakan masuk ke shift menurut jam kunjungan. Di luar jam shift → shift terdekat dokter itu di hari yang sama. */
+  function cariShift(shifts, t, jam) {
+    var m = menit(jam || '00:00'), jarak = function (o) { var a = menit(o.mulai), b = menit(o.selesai); return !jam ? a : m < a ? a - m : m >= b ? m - b + 1 : 0; };
+    // shift yang digantikan hanya mengambil tindakan dokter aslinya bila jamnya memang di dalam shift itu
+    var c = shifts.filter(function (o) { return o.tanggal === str(t.tanggal) && (o.dokter_id === t.dokter_id || (o.asal === t.dokter_id && jam && jarak(o) === 0)); }); if (!c.length) return null;
+    c.sort(function (a, b) { return jarak(a) - jarak(b) || (a.dokter_id === t.dokter_id ? 0 : 1) - (b.dokter_id === t.dokter_id ? 0 : 1); });
+    return c[0];
+  }
+  /** Seluruh hitungan jasa satu bulan. { shift: [...], dokter: { id: {...} } } */
+  function hitungJasa(per) {
+    var a = aturanFee(), dk = petaDokter(), pMap = petaPasien(), bayar = petaBayarJasa(), hasil = {}, shiftP = {}, akhir = {}, tagP = {};
+    db().all('Pembayaran').forEach(function (b) { if (str(b.jenis) !== 'Batal' && str(b.tanggal) > (akhir[b.ref_id] || '')) akhir[b.ref_id] = str(b.tanggal); });
+    db().all('Tagihan').forEach(function (t) { if (!t.dokter_id || str(t.status) === 'Batal') return; var p = str(t.tanggal).slice(0, 7); if (p <= per) (tagP[p] = tagP[p] || []).push(t); });
+    var bulanDibayar = {}; Object.keys(bayar).forEach(function (d) { Object.keys(bayar[d]).forEach(function (p) { if (p < per) bulanDibayar[p] = 1; }); });
+    // bulan tujuan untuk yang tertinggal: bulan pertama yang belum dibayar, mulai dari m
+    function tujuan(d, m) { var n = 0; while ((bayar[d] || {})[m] && n++ < 600) m = bulanKe(m + '-01', 1); return m; }
+    function dok(d) { return hasil[d] = hasil[d] || { dokter_id: d, nama: dk[d] ? namaDokter(dk[d]) : '(dihapus)', baris: [], belum: [], shift: [], kosong: 0, tertinggal: 0 }; }
+    function muat(p) {
+      if (shiftP[p]) return shiftP[p];
+      var sh = shiftP[p] = shiftBulan(p);
+      sh.unit = (tagP[p] || []).map(function (t) {
+        var s = cariShift(sh, t, jamTagihan(t)), penerima = s && s.status === 'ganti' && s.asal === t.dokter_id ? s.dokter_id : t.dokter_id; if (s && s.gabung) s = s.gabung;
+        var brs = jasaTagihan(t, a), u = { t: t, s: s, dokter_id: penerima, baris: brs, fee: brs.reduce(function (n, x) { return n + x.fee; }, 0), kosong: brs.filter(function (x) { return x.kosong; }).length };
+        if (s && brs.length) s.tagihan.push(u); return u;
+      }).filter(function (u) { return u.baris.length; });
+      sh.forEach(function (s) {
+        s.biaya = s.tagihan.reduce(function (n, u) { return n + (u.dokter_id === s.dokter_id ? u.fee : 0); }, 0);
+        s.gf = s.status === 'kosong' || s.gabung || !s.lewat || s.tanggal < a.gf_mulai ? 0 : Math.max(0, a.gf - s.biaya);
+      });
+      return sh;
+    }
+    function barisUnit(u) {
+      return u.baris.map(function (x) { return Object.assign({ tagihan_id: u.t.id, tanggal: str(u.t.tanggal), pasien: (pMap[u.t.pasien_id] || {}).nama || '-', shift: u.s ? u.s.label : '', lunas: u.t.status === 'Lunas' }, x); });
+    }
+    var daftarP = Object.keys(bulanDibayar).concat(per);
+    daftarP.forEach(function (p) {
+      var sh = muat(p), kini = p === per;
+      sh.unit.forEach(function (u) {
+        var d = u.dokter_id, g = (bayar[d] || {})[p], o;
+        if (kini) o = dok(d);
+        if (jasaTerbayar(u.t, d, bayar)) return;
+        var lunas = u.t.status === 'Lunas';
+        if (g) {                                                                    // bulannya sudah dibayar, tagihan ini belum
+          if (kini) { o.tertinggal++; return; }
+          var m = lunas ? (akhir[u.t.id] || '').slice(0, 7) : '', lanjut = bulanKe(p + '-01', 1);
+          if (!lunas || tujuan(d, m > lanjut ? m : lanjut) !== per) return;
+          o = dok(d); barisUnit(u).forEach(function (x) { x.susulan = true; o.baris.push(x); }); o.kosong += u.kosong; return;
+        }
+        if (!kini) return;
+        barisUnit(u).forEach(function (x) { (lunas ? o.baris : o.belum).push(x); }); o.kosong += u.kosong;
+      });
+      sh.forEach(function (s) {
+        var d = s.dokter_id, g = (bayar[d] || {})[p], selesai = s.tanggal + ' ' + s.selesai, beku = !!g && selesai <= batasShift(g);
+        if (kini) { if (!g) dok(d).shift.push(s); if (s.asal !== d) dok(s.asal); s.beku = beku || (s.status === 'ganti' && !!(bayar[s.asal] || {})[p] && selesai <= batasShift(bayar[s.asal][p])); return; }
+        if (!g || beku || !s.gf || tujuan(d, bulanKe(p + '-01', 1)) !== per) return;
+        s.susulan = true; var o2 = dok(d); o2.shift.push(s); o2.kosong += s.tagihan.reduce(function (n, u) { return n + (u.dokter_id === d ? u.kosong : 0); }, 0);
       });
     });
-    return hasil;
+    Object.keys(bayar).forEach(function (d) { if (bayar[d][per]) dok(d); });      // bulan yang isinya hanya susulan tetap terlihat setelah dibayar
+    Object.keys(hasil).forEach(function (d) {
+      var o = hasil[d], g = (bayar[d] || {})[per], jml = function (k) { return o.baris.reduce(function (n, x) { return n + x[k]; }, 0); };
+      o.baris.sort(function (x, y) { return str(x.tanggal).localeCompare(str(y.tanggal)); });
+      o.kotor = jml('bayar'); o.lab = jml('lab'); o.bhp = jml('bhp'); o.biaya = jml('fee');
+      o.gf = o.shift.reduce(function (n, s) { return n + s.gf; }, 0); o.gf_shift = o.shift.filter(function (s) { return s.gf > 0; }).length;
+      o.fee = o.biaya + o.gf; o.jml_shift = o.shift.filter(function (s) { return s.status !== 'kosong' && s.lewat && !s.gabung; }).length; o.bayar = g || null;
+    });
+    return { shift: shiftP[per], dokter: hasil, aturan: a };
+  }
+  /* Isi yang dikirim ke dokter dan dikunci saat dibayar. Ringkas, supaya muat di satu sel. */
+  function isiJasa(o) {
+    var b = o.baris.map(function (x) { return [x.tanggal, x.pasien, x.tindakan, x.qty, x.bayar, x.lab, x.bhp, x.persen, x.fee, x.susulan ? 1 : 0]; });
+    var isi = { v: 2, kotor: o.kotor, lab: o.lab, bhp: o.bhp, biaya: o.biaya, gf: o.gf, gf_shift: o.gf_shift, total: o.fee, baris: b, shift: o.shift.filter(function (s) { return s.gf > 0; }).map(function (s) { return [s.tanggal, s.label, s.biaya, s.gf]; }) };
+    if (JSON.stringify(isi).length > 45000) isi.baris = b.map(function (x) { x[1] = ''; x[2] = x[2].slice(0, 30); return x; });
+    if (JSON.stringify(isi).length > 45000) { var g = {}; b.forEach(function (x) { var k = x[2] + '|' + x[7], y = g[k] = g[k] || ['', '', x[2], 0, 0, 0, 0, x[7], 0, 0]; [3, 4, 5, 6, 8].forEach(function (i) { y[i] += x[i]; }); }); isi.baris = Object.keys(g).map(function (k) { return g[k]; }); }
+    return isi;
+  }
+  function sidikJasa(isi) { var s = JSON.stringify(isi), h = 5381, k = 52711; for (var i = 0; i < s.length; i++) { h = (h * 33 ^ s.charCodeAt(i)) >>> 0; k = (k * 31 + s.charCodeAt(i)) >>> 0; } return h.toString(36) + k.toString(36); }
+  /* Rincian tersimpan → bentuk untuk layar. Juga membaca catatan bayar sebelum v2.7.0 (berupa daftar). */
+  function bacaIsiJasa(teks, nominal) {
+    var x = json(teks, null); if (!x) return { kotor: 0, lab: 0, bhp: 0, biaya: nominal, gf: 0, gf_shift: 0, total: nominal, baris: [], shift: [] };
+    if (Array.isArray(x)) return { lama: true, kotor: x.reduce(function (n, y) { return n + num(y.harga); }, 0), lab: x.reduce(function (n, y) { return n + num(y.lab); }, 0), bhp: 0, biaya: nominal, gf: 0, gf_shift: 0, total: nominal, shift: [],
+      baris: x.map(function (y) { return { tanggal: '', pasien: '', tindakan: str(y.tindakan), qty: 1, bayar: num(y.harga), lab: num(y.lab), bhp: 0, persen: num(y.persen), fee: num(y.fee) }; }) };
+    return { kotor: num(x.kotor), lab: num(x.lab), bhp: num(x.bhp), biaya: num(x.biaya), gf: num(x.gf), gf_shift: num(x.gf_shift), total: num(x.total),
+      baris: (x.baris || []).map(function (b) { return { tanggal: b[0], pasien: b[1], tindakan: b[2], qty: b[3], bayar: b[4], lab: b[5], bhp: b[6], persen: b[7], fee: b[8], susulan: !!b[9] }; }),
+      shift: (x.shift || []).map(function (s) { return { tanggal: s[0], label: s[1], biaya: s[2], gf: s[3] }; }) };
+  }
+  function namaBulan(per) { return tglIndo(per + '-01').replace(/^\d+ /, ''); }
+  function pesanJasa(o, d, per, urlApp) {
+    var brs = o.baris.slice(0, 25).map(function (x, i) {
+      var kur = [rupiah(x.bayar)]; if (x.lab) kur.push('lab ' + rupiah(x.lab)); if (x.bhp) kur.push('BHP ' + rupiah(x.bhp));
+      return (i + 1) + '. ' + tglIndo(x.tanggal).split(' ').slice(0, 2).map(function (y, k) { return k ? y.slice(0, 3) : y; }).join(' ') + ', ' + x.tindakan + ' ' + x.qty + 'x\n   ' + kur.join(' − ') + '\n   Jasa: *Rp' + rupiah(x.fee) + '*';
+    });
+    if (o.baris.length > 25) brs.push('dan ' + (o.baris.length - 25) + ' tindakan lainnya, lengkapnya ada di menu Jasa Saya.');
+    return pesanTpl('jasa_dokter', { nama: (str(d.gelar) + ' ' + str(d.nama).split(' ')[0]).trim(), periode: namaBulan(per), rincian: brs.join('\n') || 'Belum ada tindakan yang lunas bulan ini.', dibayar_pasien: rupiah(o.kotor), biaya_lab: rupiah(o.lab), bhp: rupiah(o.bhp), biaya_tindakan: rupiah(o.biaya), jumlah_shift: String(o.gf_shift), gf: rupiah(o.gf), total: rupiah(o.fee), link_aplikasi: str(urlApp) || str(pengaturan().app_url) });
   }
   function ringkasKeu(per) {
     var masuk = 0, metode = {}, keluar = 0, kat = {}, gaji = 0, fee = 0, lain = 0, katLain = {};
     db().all('Pembayaran').forEach(function (b) { if (!dalamPeriode(b.tanggal, per) || str(b.jenis) === 'Batal') return; var n = num(b.nominal); masuk += n; var m = str(b.metode) || 'Lainnya'; metode[m] = (metode[m] || 0) + n; });
     db().all('Pengeluaran').forEach(function (x) { if (!dalamPeriode(x.tanggal, per) || num(x.nominal) <= 0) return; var n = num(x.nominal); keluar += n; var k = str(x.kategori) || 'Lainnya'; kat[k] = (kat[k] || 0) + n; });
-    db().all('Gaji_Bayar').forEach(function (g) { if (g.periode !== per || num(g.nominal) <= 0) return; if (g.tipe === 'dokter') fee += num(g.nominal); else gaji += num(g.nominal); });
+    db().all('Gaji_Bayar').forEach(function (g) { if (g.periode !== per || !sudahDibayar(g)) return; if (g.tipe === 'dokter') fee += num(g.nominal); else gaji += num(g.nominal); });
     db().all('Pemasukan_Lain').forEach(function (x) { if (!dalamPeriode(x.tanggal, per) || num(x.nominal) <= 0) return; var n = num(x.nominal); lain += n; var k = str(x.kategori) || 'Lainnya'; katLain[k] = (katLain[k] || 0) + n; });
     return { periode: per, pendapatan: masuk, pendapatan_metode: metode, pemasukan_lain: lain, pemasukan_lain_kategori: katLain, total_pemasukan: masuk + lain,
       pengeluaran: keluar, pengeluaran_kategori: kat, gaji_pegawai: gaji, sharing_dokter: fee, laba: masuk + lain - keluar - gaji - fee };
@@ -2290,55 +2484,263 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
   function bdhTanggal(t) { t = str(t); if (!validTanggal(t)) throw galat('VALIDATION', 'Tanggal tidak valid.', { tanggal: 'Tanggal tidak valid' }); return t; }
 
   aksi('bdh.ringkas', { roles: ['owner', 'bendahara'], fn: function (ctx, p) { return ringkasKeu(periodeBdh(p.periode)); } });
+  var BDH = ['owner', 'bendahara'];
+  function kirimanJasa(per, did) { return db().get('Jasa_Kirim', 'JSK-' + per + '-' + did); }
+  /* Status langkah: kurang (biaya lab kosong) → siap → dikirim → setuju / tanya → dibayar */
+  function langkahJasa(o, per) {
+    var k = kirimanJasa(per, o.dokter_id), isi = isiJasa(o), sidik = sidikJasa(isi), sama = !!k && str(k.sidik) === sidik;
+    return { isi: isi, sidik: sidik, kirim: k ? { waktu: str(k.dikirim), nominal: num(k.nominal), jawaban: str(k.jawaban), pesan: str(k.pesan), dijawab: str(k.dijawab), berubah: !sama } : null,
+      langkah: o.bayar ? 'dibayar' : o.kosong ? 'kurang' : sama ? (k.jawaban === 'setuju' ? 'setuju' : k.jawaban === 'tanya' ? 'tanya' : 'dikirim') : 'siap' };
+  }
   aksi('bdh.fee', {
-    roles: ['owner', 'bendahara'], fn: function (ctx, p) {
-      var per = periodeBdh(p.periode), h = hitungFee(per), bayar = {};
-      db().all('Gaji_Bayar').forEach(function (g) { if (g.tipe === 'dokter' && g.periode === per && num(g.nominal) > 0) bayar[g.penerima_id] = g; });
-      var list = Object.keys(h).map(function (k) { var o = h[k], b = bayar[k]; return { dokter_id: k, nama: o.nama, kotor: o.kotor, lab: o.lab, fee: o.fee, baris: o.baris, dibayar: !!b, bayar_id: b ? b.id : '', tgl_bayar: b ? b.tanggal : '' }; });
+    roles: BDH, fn: function (ctx, p) {
+      var per = periodeBdh(p.periode), h = hitungJasa(per), dk = petaDokter(), oto = waOtomatisSiap();
+      var list = Object.keys(h.dokter).map(function (k) {
+        var o = h.dokter[k], l = langkahJasa(o, per), g = o.bayar, d = dk[k] || {}, r = g ? bacaIsiJasa(g.rincian, num(g.nominal)) : o, wa = normWA(d.wa) || '';
+        return { dokter_id: k, nama: o.nama, kotor: r.kotor, lab: r.lab, bhp: r.bhp, biaya: r.biaya, gf: r.gf, gf_shift: r.gf_shift, fee: g ? num(g.nominal) : o.fee, baris: r.baris, belum: g ? [] : o.belum, jml_shift: o.jml_shift, kosong: g ? 0 : o.kosong, tertinggal: o.tertinggal,
+          langkah: l.langkah, kirim: l.kirim, sidik: l.sidik, wa: { nomor: wa, mode: oto ? 'otomatis' : 'semi', pesan: g || o.kosong ? '' : pesanJasa(o, d, per, p.app_url) },
+          dibayar: !!g, bayar_id: g ? g.id : '', tgl_bayar: g ? g.tanggal : '', cara_bayar: g ? str(g.cara_bayar) : '' };
+      }).filter(function (o) { return o.dibayar || o.fee > 0 || o.baris.length || o.belum.length || o.kosong || o.tertinggal; });
       list.sort(function (a, b) { return a.nama.localeCompare(b.nama); });
-      return { periode: per, dokter: list, aturan: aturanFee() };
+      return { periode: per, dokter: list, aturan: { default: h.aturan.default, gf: h.aturan.gf, gf_mulai: h.aturan.gf_mulai }, kosong: list.reduce(function (n, o) { return n + o.kosong; }, 0), peran: ctx.u.r, klinik: klinikPublik(pengaturan()) };
     }
   });
+  /* Tab Per shift */
+  aksi('bdh.shift', {
+    roles: BDH, fn: function (ctx, p) {
+      var per = periodeBdh(p.periode), h = hitungJasa(per), dk = petaDokter(), grup = {}, sj = shiftJam();
+      var g = function (d) { return grup[d] = grup[d] || { dokter_id: d, nama: dk[d] ? namaDokter(dk[d]) : '(dihapus)', shift: [], luar: 0, luar_n: 0 }; };
+      var baris = function (s, d) {
+        var milik = s.dokter_id === d && s.status !== 'kosong', u = s.tagihan.filter(function (y) { return y.dokter_id === d; });
+        return { id: s.id, tanggal: s.tanggal, label: s.label, jam: s.mulai + ' - ' + s.selesai, asal: s.asal, asal_nama: dk[s.asal] ? namaDokter(dk[s.asal]) : '-', dokter_id: s.dokter_id, dokter: dk[s.dokter_id] ? namaDokter(dk[s.dokter_id]) : '-', status: s.status, tambahan: s.tambahan || '', catatan: s.catatan,
+          pasien: u.length, tindakan: u.length === 1 ? u[0].baris.map(function (y) { return y.tindakan; }).join(', ') : '', biaya: u.reduce(function (n, y) { return n + y.fee; }, 0), belum_lunas: u.filter(function (y) { return y.t.status !== 'Lunas'; }).length, gf: milik ? s.gf : 0, lewat: s.lewat, sebelum_gf: s.tanggal < h.aturan.gf_mulai, gabung: !!s.gabung, beku: !!s.beku, pengganti: s.status === 'ganti' && d === s.dokter_id };
+      };
+      h.shift.forEach(function (s) { g(s.asal).shift.push(baris(s, s.asal)); if (s.dokter_id !== s.asal) g(s.dokter_id).shift.push(baris(s, s.dokter_id)); });
+      h.shift.unit.forEach(function (u) { if (!u.s) { var x = g(u.dokter_id); x.luar += u.fee; x.luar_n++; } });
+      var list = Object.keys(grup).map(function (k) { var x = grup[k]; x.shift.sort(function (a, b) { return (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam); }); return x; }).sort(function (a, b) { return a.nama.localeCompare(b.nama); });
+      return { periode: per, dokter: list, pilihan: db().all('Dokter').filter(function (d) { return d.status === 'Aktif'; }).map(function (d) { return { id: d.id, nama: namaDokter(d) }; }), jam: { S1: sj.S1, S2: sj.S2 }, gf: h.aturan.gf, gf_mulai: h.aturan.gf_mulai };
+    }
+  });
+  function tolakShiftDibayar(o, d) {
+    var g = (petaBayarJasa()[d] || {})[o.tanggal.slice(0, 7)], dk = db().get('Dokter', d);
+    if (g && o.tanggal + ' ' + o.selesai <= batasShift(g)) throw galat('VALIDATION', 'Jasa ' + namaDokter(dk) + ' untuk shift ini sudah dibayar, jadi tidak bisa diubah. Batalkan dulu catatan bayarnya bila memang keliru.');
+  }
+  aksi('bdh.shiftSimpan', {
+    roles: BDH, tulis: true, fn: function (ctx, p) {
+      var status = str(p.status), catatan = str(p.catatan).slice(0, 200), now = env().nowStr();
+      if (status === 'tambah') {
+        var tgl = str(p.tanggal), kode = str(p.shift), d = db().get('Dokter', str(p.dokter_id)), f = {}, sj = shiftJam();
+        if (!validTanggal(tgl)) f.tanggal = 'Tanggal tidak valid'; else if (tgl > env().today()) f.tanggal = 'Belum bisa untuk tanggal yang akan datang';
+        if (kode !== 'S1' && kode !== 'S2') f.shift = 'Pilih shift';
+        if (!d) f.dokter_id = 'Pilih dokter';
+        if (Object.keys(f).length) throw galat('VALIDATION', 'Periksa kembali isian yang ditandai.', f);
+        var u = urutJam(sj[kode]), semua = shiftBulan(tgl.slice(0, 7));
+        if (semua.some(function (o) { return o.tanggal === tgl && o.status !== 'kosong' && o.dokter_id === d.id && o.mulai < u[1] && u[0] < o.selesai; })) throw galat('VALIDATION', namaDokter(d) + ' sudah punya shift di jam itu.', { shift: 'Sudah ada' });
+        if (semua.some(function (o) { return o.id === 'SHF-' + tgl + '-' + kode + '-' + d.id; })) throw galat('VALIDATION', 'Shift ini sudah ada di daftar. Tekan Ubah pada shift itu.', { shift: 'Sudah ada' });
+        tolakShiftDibayar({ tanggal: tgl, selesai: u[1] }, d.id);
+        var baru = { id: 'SHT-' + tgl + '-' + kode + '-' + d.id, tanggal: tgl, shift: kode, dokter_id: d.id, status: 'tambah', pengganti_id: '', catatan: catatan, dicatat_oleh: ctx.u.n, diubah: now };
+        if (db().get('Shift_Jasa', baru.id)) db().update('Shift_Jasa', baru.id, baru); else db().insert('Shift_Jasa', [baru]);
+        audit(ctx, 'TAMBAH', 'Shift_Jasa', baru.id, namaDokter(d) + ' ' + tgl + ' ' + CC.SHIFT_KODE[kode]); return { id: baru.id };
+      }
+      var sid = str(p.id), o = validTanggal(sid.slice(4, 14)) ? shiftBulan(sid.slice(4, 11)).filter(function (x) { return x.id === sid; })[0] : null;
+      if (!o) throw galat('NOT_FOUND', 'Shift tidak ditemukan. Muat ulang halaman.');
+      var asal = db().get('Dokter', o.asal), gt = null;
+      tolakShiftDibayar(o, o.asal); if (o.dokter_id !== o.asal) tolakShiftDibayar(o, o.dokter_id);
+      if (['praktik', 'ganti', 'kosong', 'hapus'].indexOf(status) < 0) throw galat('VALIDATION', 'Pilih siapa yang praktik.');
+      if (status === 'ganti') {
+        gt = db().get('Dokter', str(p.pengganti_id)); if (!gt || gt.id === o.asal) throw galat('VALIDATION', 'Pilih dokter pengganti.', { pengganti_id: 'Pilih dokter pengganti' });
+        tolakShiftDibayar(o, gt.id);
+      }
+      var ada = db().get('Shift_Jasa', sid);
+      if (status === 'hapus') {
+        if (!o.tambahan) throw galat('VALIDATION', 'Hanya shift tambahan yang bisa dihapus. Untuk shift dari jadwal, pilih "Tidak ada yang praktik".');
+        db().remove('Shift_Jasa', o.tambahan); if (ada) db().remove('Shift_Jasa', sid);
+        audit(ctx, 'HAPUS', 'Shift_Jasa', o.tambahan, namaDokter(asal) + ' ' + o.tanggal + ' ' + o.label); return { id: sid };
+      }
+      if (status === 'praktik' && !catatan) { if (ada) db().remove('Shift_Jasa', sid); }
+      else {
+        var row = { id: sid, tanggal: o.tanggal, shift: o.shift, dokter_id: o.asal, status: status, pengganti_id: gt ? gt.id : '', catatan: catatan, dicatat_oleh: ctx.u.n, diubah: now };
+        if (ada) db().update('Shift_Jasa', sid, row); else db().insert('Shift_Jasa', [row]);
+      }
+      audit(ctx, 'UBAH', 'Shift_Jasa', sid, namaDokter(asal) + ' ' + o.tanggal + ' ' + o.label + ': ' + (gt ? 'digantikan ' + namaDokter(gt) : status === 'kosong' ? 'tidak ada yang praktik' : 'sesuai jadwal'));
+      return { id: sid };
+    }
+  });
+  /* Tab Biaya lab */
+  aksi('bdh.lab', {
+    roles: BDH, fn: function (ctx, p) {
+      var per = periodeBdh(p.periode), h = hitungJasa(per), pMap = petaPasien(), dk = petaDokter(), bayar = petaBayarJasa(), items = [], ada = {}, a = h.aturan;
+      var masuk = function (t, d, brs) { brs.forEach(function (x) { if (!x.pakai_lab || ada[t.id + x.kode]) return; ada[t.id + x.kode] = 1; items.push({ tagihan_id: t.id, kode: x.kode, tanggal: str(t.tanggal), pasien: (pMap[t.pasien_id] || {}).nama || '-', dokter: dk[d] ? namaDokter(dk[d]) : '-', tindakan: x.tindakan, qty: x.qty, satuan: CC.satuanTindakan(x.tindakan), bayar: x.bayar, lab: x.lab_isi ? x.lab : null, kosong: x.kosong, lunas: t.status === 'Lunas', beku: !!jasaTerbayar(t, d, bayar), dulu: num((a.tindakan[x.kode] || {}).lab) * x.qty }); }); };
+      h.shift.unit.forEach(function (u) { masuk(u.t, u.dokter_id, u.baris); });
+      Object.keys(h.dokter).forEach(function (d) { h.dokter[d].baris.forEach(function (x) { if (x.susulan) { var t = db().get('Tagihan', x.tagihan_id); masuk(t, d, jasaTagihan(t, a)); } }); });
+      items.sort(function (x, y) { return x.tanggal.localeCompare(y.tanggal); });
+      return { periode: per, items: items, kosong: items.filter(function (x) { return x.kosong && !x.beku; }).length };
+    }
+  });
+  aksi('bdh.labSimpan', {
+    roles: BDH, tulis: true, fn: function (ctx, p) {
+      var t = db().get('Tagihan', str(p.tagihan_id)), kode = str(p.kode); if (!t || str(t.status) === 'Batal') throw galat('NOT_FOUND', 'Tagihan tidak ditemukan.');
+      var x = json(t.rincian, []).filter(function (y) { return str(y.id) === kode; })[0]; if (!x) throw galat('NOT_FOUND', 'Tindakan tidak ditemukan di tagihan ini.');
+      var h = hitungJasa(str(t.tanggal).slice(0, 7)), u = h.shift.unit.filter(function (y) { return y.t.id === t.id; })[0], d = u ? u.dokter_id : t.dokter_id;
+      if (jasaTerbayar(t, d, petaBayarJasa())) throw galat('VALIDATION', 'Jasa tindakan ini sudah dibayar, jadi biaya labnya tidak bisa diubah.');
+      var kosong = str(p.nominal) === '', n = Number(str(p.nominal)); if (!kosong && !(n >= 0 && isFinite(n))) throw galat('VALIDATION', 'Biaya lab tidak valid.', { nominal: 'Isi angka, atau 0 bila tidak ada' });
+      simpanLab(ctx, t, kode, kosong ? null : Math.round(n));
+      audit(ctx, 'UBAH', 'Tagihan', t.id, 'Biaya lab ' + str(x.nama) + ' ' + (kosong ? 'dikosongkan' : Math.round(n)));
+      return { id: t.id, kode: kode, nominal: kosong ? null : Math.round(n) };
+    }
+  });
+  function jasaSiap(per, did, p) {
+    var o = hitungJasa(per).dokter[did]; if (o && o.bayar) throw galat('VALIDATION', 'Jasa dokter periode ini sudah dicatat sebagai dibayar.');
+    if (o && o.kosong) throw galat('VALIDATION', 'Masih ada ' + o.kosong + ' biaya lab yang kosong untuk ' + o.nama + '. Lengkapi di tab Biaya lab. Isi 0 bila memang tidak ada.');
+    if (!o || o.fee <= 0) throw galat('VALIDATION', 'Tidak ada jasa dokter yang dihitung untuk periode ini.');
+    if (p.nominal !== undefined && Math.round(num(p.nominal)) !== o.fee) throw galat('VALIDATION', 'Angkanya baru saja berubah menjadi Rp ' + rupiah(o.fee) + '. Muat ulang halaman, periksa lagi, lalu ulangi.');
+    return o;
+  }
+  aksi('bdh.jasaKirim', {
+    roles: BDH, tulis: true, fn: function (ctx, p) {
+      var per = periodeBdh(p.periode), did = str(p.dokter_id), o = jasaSiap(per, did, p), d = db().get('Dokter', did) || {}, isi = isiJasa(o), oto = waOtomatisSiap(), wa = normWA(d.wa) || '', now = env().nowStr();
+      var row = { id: 'JSK-' + per + '-' + did, periode: per, dokter_id: did, nominal: o.fee, sidik: sidikJasa(isi), isi: JSON.stringify(isi), dikirim: now, dikirim_oleh: ctx.u.n, jawaban: '', pesan: '', dijawab: '' };
+      if (db().get('Jasa_Kirim', row.id)) db().update('Jasa_Kirim', row.id, row); else db().insert('Jasa_Kirim', [row]);
+      var pesan = pesanJasa(o, d, per, urlAplikasi(p)).slice(0, 4000);
+      if (wa) db().insert('Log_WA', [{ id: id('WA'), waktu: now, pasien_id: '', jenis: 'jasa_dokter', mode: oto ? 'Otomatis' : 'Semi', status: oto ? (env().demo ? 'Terkirim (demo)' : 'Antri') : 'Dibuka di WhatsApp', tujuan: wa, pesan: pesan, ref_id: 'js:' + per + ':' + did + ':' + now, oleh: ctx.u.n }]);
+      audit(ctx, 'KIRIM', 'Jasa_Kirim', row.id, o.nama + ' ' + per + ' Rp ' + o.fee);
+      return { id: row.id, nominal: o.fee, mode: !wa ? 'tanpa_wa' : oto ? 'otomatis' : 'semi', url: wa && !oto ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(pesan) : '' };
+    }
+  });
+  function tanggalBayar(v) { v = str(v) || env().today(); if (!validTanggal(v)) throw galat('VALIDATION', 'Tanggal tidak valid.', { tanggal: 'Tanggal tidak valid' }); if (v > env().today()) throw galat('VALIDATION', 'Tanggal bayar tidak boleh di masa depan.', { tanggal: 'Tidak boleh di masa depan' }); return v; }
   aksi('bdh.bayarFee', {
-    roles: ['owner', 'bendahara'], tulis: true, fn: function (ctx, p) {
-      var per = periodeBdh(p.periode), did = str(p.dokter_id), o = hitungFee(per)[did];
-      if (!o || o.fee <= 0) throw galat('VALIDATION', 'Tidak ada jasa dokter yang dihitung untuk periode ini.');
-      var sudah = db().all('Gaji_Bayar').some(function (g) { return g.tipe === 'dokter' && g.periode === per && g.penerima_id === did && num(g.nominal) > 0; });
-      if (sudah) throw galat('VALIDATION', 'Jasa dokter periode ini sudah dicatat sebagai dibayar.');
-      var row = { id: id('GJI'), periode: per, tipe: 'dokter', penerima_id: did, nama: o.nama, nominal: o.fee, rincian: JSON.stringify(o.baris), tanggal: env().today(), dicatat_oleh: ctx.u.n, catatan: str(p.catatan).slice(0, 200) };
+    roles: BDH, tulis: true, fn: function (ctx, p) {
+      var per = periodeBdh(p.periode), did = str(p.dokter_id), o = jasaSiap(per, did, p), l = langkahJasa(o, per), tgl = tanggalBayar(p.tanggal);
+      if (ctx.u.r !== 'owner' && l.langkah !== 'setuju') throw galat('VALIDATION', o.nama + ' belum menekan "Sudah sesuai" untuk angka ini. Kirim rinciannya dulu, atau minta Owner yang menandai dibayar.');
+      var row = { id: id('GJI'), periode: per, tipe: 'dokter', penerima_id: did, nama: o.nama, nominal: o.fee, rincian: JSON.stringify(l.isi), tanggal: tgl, dicatat_oleh: ctx.u.n, catatan: str(p.catatan).slice(0, 200), status: 'Dibayar', cara_bayar: str(p.cara_bayar).slice(0, 40), sampai: env().nowStr() };
       db().insert('Gaji_Bayar', [row]);
+      var sudah = {}; o.baris.forEach(function (x) { if (sudah[x.tagihan_id]) return; sudah[x.tagihan_id] = 1; db().update('Tagihan', x.tagihan_id, { jasa_id: row.id }); });
       audit(ctx, 'TAMBAH', 'Gaji_Bayar', row.id, 'Jasa dokter ' + o.nama + ' ' + per + ' Rp ' + o.fee);
       return { id: row.id, nominal: o.fee };
     }
   });
+  /* Menu dokter "Jasa Saya": hanya rincian milik akun yang login, dan hanya yang sudah dikirim atau dibayar */
+  aksi('jasa.saya', {
+    roles: ['dokter'], fn: function (ctx, p) {
+      var did = str(ctx.u.f), ada = {};
+      if (did) {
+        db().all('Jasa_Kirim').forEach(function (k) { if (k.dokter_id === did) ada[k.periode] = { kirim: k }; });
+        db().all('Gaji_Bayar').forEach(function (g) { if (g.tipe === 'dokter' && g.penerima_id === did && sudahDibayar(g)) (ada[g.periode] = ada[g.periode] || {}).bayar = g; });
+      }
+      var daftar = Object.keys(ada).sort().reverse(), per = ada[str(p.periode)] ? str(p.periode) : daftar[0] || '', x = ada[per], k = x && x.kirim, g = x && x.bayar;
+      return { daftar: daftar, periode: per, klinik: klinikPublik(pengaturan()), dokter: namaDokter(db().get('Dokter', did)), jasa: !x ? null : Object.assign(bacaIsiJasa(g ? g.rincian : k.isi, num(g ? g.nominal : k.nominal)), {
+        status: g ? 'dibayar' : str(k.jawaban) || 'dikirim', tgl_bayar: g ? str(g.tanggal) : '', cara_bayar: g ? str(g.cara_bayar) : '', dikirim: k ? str(k.dikirim) : '', pesan: k ? str(k.pesan) : '', sidik: k ? str(k.sidik) : '' }) };
+    }
+  });
+  aksi('jasa.jawab', {
+    roles: ['dokter'], tulis: true, fn: function (ctx, p) {
+      var per = str(p.periode), did = str(ctx.u.f), k = did && kirimanJasa(per, did), jwb = str(p.jawaban), pesan = str(p.pesan).slice(0, 500);
+      if (!k) throw galat('NOT_FOUND', 'Rincian jasa bulan ini belum dikirim klinik.');
+      if ((petaBayarJasa()[did] || {})[per]) throw galat('VALIDATION', 'Jasa bulan ini sudah dibayar.');
+      if (str(p.sidik) !== str(k.sidik)) throw galat('VALIDATION', 'Klinik baru saja mengirim rincian yang baru. Muat ulang halaman, lalu periksa lagi.');
+      if (jwb !== 'setuju' && jwb !== 'tanya') throw galat('VALIDATION', 'Pilih jawaban.');
+      if (jwb === 'tanya' && pesan.length < 3) throw galat('VALIDATION', 'Tulis yang ingin ditanyakan.', { pesan: 'Tulis pertanyaannya' });
+      db().update('Jasa_Kirim', k.id, { jawaban: jwb, pesan: jwb === 'tanya' ? pesan : '', dijawab: env().nowStr() });
+      audit(ctx, jwb === 'setuju' ? 'SETUJU' : 'TANYA', 'Jasa_Kirim', k.id, per + (jwb === 'tanya' ? ': ' + pesan : ''));
+      return { jawaban: jwb };
+    }
+  });
   aksi('bdh.gaji', {
-    roles: ['owner', 'bendahara'], fn: function (ctx, p) {
-      var per = periodeBdh(p.periode), baris = {};
+    roles: BDH, fn: function (ctx, p) {
+      var per = periodeBdh(p.periode), baris = {}, belum = { n: 0, orang: 0 }, sudah = { n: 0, orang: 0 };
       db().all('Gaji_Bayar').forEach(function (g) { if (g.tipe === 'pegawai' && g.periode === per) baris[g.penerima_id] = g; });
-      var list = db().all('Pegawai').filter(function (g) { return str(g.status) === 'Aktif'; }).map(function (g) {
-        var b = baris[g.id];
-        return { pegawai_id: g.id, nama: g.nama, jabatan: str(g.jabatan), id: b ? b.id : '', nominal: b ? num(b.nominal) : 0, tanggal: b ? b.tanggal : '', catatan: b ? str(b.catatan) : '' };
+      var aktifP = {}, list = db().all('Pegawai').filter(function (g) { return str(g.status) === 'Aktif'; }).map(function (g) { aktifP[g.id] = 1; return { id: g.id, nama: g.nama, jabatan: str(g.jabatan) }; });
+      Object.keys(baris).forEach(function (k) { if (!aktifP[k] && num(baris[k].nominal) > 0) list.push({ id: k, nama: baris[k].nama, jabatan: 'Tidak aktif' }); });      // gaji pegawai yang sudah keluar tetap terlihat, supaya totalnya cocok
+      list = list.map(function (g) {
+        var b = baris[g.id], n = b ? num(b.nominal) : 0, s = !n ? '' : sudahDibayar(b) ? 'Sudah dibayar' : 'Belum dibayar', c = s === 'Sudah dibayar' ? sudah : belum;
+        if (n) { c.n += n; c.orang++; }
+        return { pegawai_id: g.id, nama: g.nama, jabatan: g.jabatan, id: b ? b.id : '', nominal: n, status: s, tanggal: b && s === 'Sudah dibayar' ? b.tanggal : '', cara_bayar: b ? str(b.cara_bayar) : '', catatan: b ? str(b.catatan) : '' };
       });
-      return { periode: per, pegawai: list };
+      return { periode: per, pegawai: list, belum: belum, sudah: sudah };
     }
   });
   aksi('bdh.gajiSimpan', {
-    roles: ['owner', 'bendahara'], tulis: true, fn: function (ctx, p) {
+    roles: BDH, tulis: true, fn: function (ctx, p) {
       var per = periodeBdh(p.periode), pid = str(p.pegawai_id), peg = db().get('Pegawai', pid);
       if (!peg) throw galat('NOT_FOUND', 'Pegawai tidak ditemukan.');
       var nom = Math.round(num(p.nominal)); if (!(nom >= 0)) throw galat('VALIDATION', 'Nominal gaji tidak valid.', { nominal: 'Isi nominal gaji' });
       var lama = db().all('Gaji_Bayar').filter(function (g) { return g.tipe === 'pegawai' && g.periode === per && g.penerima_id === pid; })[0];
-      var catatan = str(p.catatan).slice(0, 200);
-      if (lama) { db().update('Gaji_Bayar', lama.id, { nominal: nom, tanggal: env().today(), dicatat_oleh: ctx.u.n, catatan: catatan }); audit(ctx, 'UBAH', 'Gaji_Bayar', lama.id, peg.nama + ' ' + per + ' Rp ' + nom); return { id: lama.id }; }
-      var row = { id: id('GJI'), periode: per, tipe: 'pegawai', penerima_id: pid, nama: peg.nama, nominal: nom, rincian: '', tanggal: env().today(), dicatat_oleh: ctx.u.n, catatan: catatan };
-      db().insert('Gaji_Bayar', [row]); audit(ctx, 'TAMBAH', 'Gaji_Bayar', row.id, peg.nama + ' ' + per + ' Rp ' + nom); return { id: row.id };
+      if (lama && sudahDibayar(lama)) throw galat('VALIDATION', 'Gaji ini sudah dibayar, jadi angkanya terkunci. Batalkan dulu catatan bayarnya bila memang keliru.');
+      var lunas = str(p.status) === 'Sudah dibayar', catatan = str(p.catatan).slice(0, 200);          // v2.7.0: bawaannya belum dibayar
+      var isi = { nominal: nom, tanggal: lunas ? tanggalBayar(p.tanggal) : '', dicatat_oleh: ctx.u.n, catatan: catatan, status: lunas ? 'Dibayar' : 'Belum dibayar', cara_bayar: lunas ? str(p.cara_bayar).slice(0, 40) : '' };
+      if (lama) { db().update('Gaji_Bayar', lama.id, isi); audit(ctx, 'UBAH', 'Gaji_Bayar', lama.id, peg.nama + ' ' + per + ' Rp ' + nom + ' (' + isi.status + ')'); return { id: lama.id }; }
+      var row = Object.assign({ id: id('GJI'), periode: per, tipe: 'pegawai', penerima_id: pid, nama: peg.nama, rincian: '' }, isi);
+      db().insert('Gaji_Bayar', [row]); audit(ctx, 'TAMBAH', 'Gaji_Bayar', row.id, peg.nama + ' ' + per + ' Rp ' + nom + ' (' + isi.status + ')'); return { id: row.id };
+    }
+  });
+  aksi('bdh.gajiBayar', {
+    roles: BDH, tulis: true, fn: function (ctx, p) {
+      var g = db().get('Gaji_Bayar', str(p.id)); if (!g || g.tipe !== 'pegawai' || !(num(g.nominal) > 0)) throw galat('NOT_FOUND', 'Data tidak ditemukan.');
+      if (sudahDibayar(g)) throw galat('VALIDATION', 'Gaji ini sudah ditandai dibayar.');
+      db().update('Gaji_Bayar', g.id, { status: 'Dibayar', tanggal: tanggalBayar(p.tanggal), cara_bayar: str(p.cara_bayar).slice(0, 40), dicatat_oleh: ctx.u.n });
+      audit(ctx, 'BAYAR', 'Gaji_Bayar', g.id, g.nama + ' ' + g.periode + ' Rp ' + num(g.nominal)); return { id: g.id };
     }
   });
   aksi('bdh.gajiBatal', {
-    roles: ['owner', 'bendahara'], tulis: true, fn: function (ctx, p) {
+    roles: BDH, tulis: true, fn: function (ctx, p) {
       var g = db().get('Gaji_Bayar', str(p.id)); if (!g) throw galat('NOT_FOUND', 'Data tidak ditemukan.');
-      db().update('Gaji_Bayar', g.id, { nominal: 0, catatan: '[DIBATALKAN] ' + str(g.catatan) });
-      audit(ctx, 'HAPUS', 'Gaji_Bayar', g.id, g.nama + ' ' + g.periode + ' Rp ' + num(g.nominal)); return { id: g.id };
+      if (g.tipe === 'dokter') {
+        var nanti = Object.keys(petaBayarJasa()[g.penerima_id] || {}).filter(function (k) { return k > g.periode; }).map(function (k) { return petaBayarJasa()[g.penerima_id][k]; }).filter(function (x) { return str(g.sampai) && batasShift(x) > batasShift(g); });
+        if (nanti.length) throw galat('VALIDATION', 'Jasa bulan ' + namaBulan(nanti[0].periode) + ' sudah dibayar dan bisa memuat sisa bulan ini. Batalkan yang itu dulu.');
+        db().all('Tagihan').forEach(function (t) { if (str(t.jasa_id) === g.id) db().update('Tagihan', t.id, { jasa_id: '' }); });
+      } else if (sudahDibayar(g)) {                                            // v2.7.0: gaji yang sudah dibayar kembali ke "Belum dibayar", angkanya tidak hilang
+        db().update('Gaji_Bayar', g.id, { status: 'Belum dibayar', tanggal: '', cara_bayar: '' });
+        audit(ctx, 'BATAL_BAYAR', 'Gaji_Bayar', g.id, g.nama + ' ' + g.periode + ' Rp ' + num(g.nominal)); return { id: g.id };
+      }
+      audit(ctx, 'HAPUS', 'Gaji_Bayar', g.id, g.nama + ' ' + g.periode + ' Rp ' + num(g.nominal));
+      db().update('Gaji_Bayar', g.id, { nominal: 0, catatan: '[DIBATALKAN] ' + str(g.catatan) }); return { id: g.id };
+    }
+  });
+  /* =====================================================================
+   * UANG KAS v2.7.0 (F24.1): dicatat Admin di Kasir, masuk ke Pengeluaran / Pemasukan_Lain.
+   * Admin hanya menerima catatannya sendiri, tanpa total. Owner melihat semua catatan Uang Kas.
+   * ===================================================================== */
+  function kasSendiri(u, x) { return !!str(x.oleh_id) && str(x.oleh_id) === str(u.u); }
+  function kasBolehUbah(u, x) { return u.r === 'owner' || (kasSendiri(u, x) && str(x.dibuat).slice(0, 10) === env().today()); }
+  aksi('kas.list', {
+    roles: KASIR, fn: function (ctx) {
+      var sejak = tambahHari(env().today(), -60), items = [];
+      [['Pengeluaran', 'keluar'], ['Pemasukan_Lain', 'masuk']].forEach(function (a) {
+        db().all(a[0]).forEach(function (x) {
+          if (!str(x.oleh_id) || num(x.nominal) <= 0 || str(x.dibuat).slice(0, 10) < sejak || !(ctx.u.r === 'owner' || kasSendiri(ctx.u, x))) return;
+          items.push({ id: x.id, arah: a[1], tanggal: str(x.tanggal), jam: str(x.dibuat).slice(11, 16), dibuat: str(x.dibuat), kategori: str(x.kategori), nominal: num(x.nominal), keperluan: str(x.keterangan), nota: str(x.nota), oleh: ctx.u.r === 'owner' ? str(x.dicatat_oleh) : '', bisa_ubah: kasBolehUbah(ctx.u, x) });
+        });
+      });
+      items.sort(function (a, b) { return (b.tanggal + b.dibuat).localeCompare(a.tanggal + a.dibuat); });
+      return { items: items.slice(0, 200), hari_ini: env().today(), kategori: { keluar: ['Operasional', 'Bahan', 'Lainnya'], masuk: ['Penjualan produk', 'Lainnya'] } };
+    }
+  });
+  function ambilKas(ctx, p) {
+    var tab = str(p.arah) === 'masuk' ? 'Pemasukan_Lain' : 'Pengeluaran', x = db().get(tab, str(p.id));
+    if (!x || num(x.nominal) <= 0 || !str(x.oleh_id) || !(ctx.u.r === 'owner' || kasSendiri(ctx.u, x))) throw galat('NOT_FOUND', 'Catatan tidak ditemukan.');
+    if (!kasBolehUbah(ctx.u, x)) throw galat('FORBIDDEN', 'Catatan hari sebelumnya hanya bisa diubah Owner atau Bendahara.');
+    return { tab: tab, x: x };
+  }
+  aksi('kas.simpan', {
+    roles: KASIR, tulis: true, fn: function (ctx, p) {
+      var d = p.data || p, f = {}, nom = Math.round(num(d.nominal)), kat = str(d.kategori).slice(0, 60), perlu = str(d.keperluan).slice(0, 200), tgl = str(d.tanggal) || env().today();
+      if (['keluar', 'masuk'].indexOf(str(d.arah)) < 0) throw galat('VALIDATION', 'Pilih uang keluar atau uang masuk.');
+      if (!perlu) f.keperluan = 'Tulis untuk apa';
+      if (!(nom > 0)) f.nominal = 'Nominal harus lebih dari 0';
+      if (!kat) f.kategori = 'Pilih atau tulis kategori';
+      if (!validTanggal(tgl)) f.tanggal = 'Tanggal tidak valid'; else if (tgl > env().today()) f.tanggal = 'Tidak boleh di masa depan';
+      if (Object.keys(f).length) throw galat('VALIDATION', 'Periksa kembali isian yang ditandai.', f);
+      var row = { tanggal: tgl, kategori: kat, nominal: nom, keterangan: perlu }; if (str(d.nota)) row.nota = str(d.nota);
+      if (str(d.id)) { var a = ambilKas(ctx, d); db().update(a.tab, a.x.id, row); audit(ctx, 'UBAH', a.tab, a.x.id, 'Uang Kas: ' + perlu + ' ' + nom); return { id: a.x.id }; }
+      var tab = d.arah === 'masuk' ? 'Pemasukan_Lain' : 'Pengeluaran';
+      row.id = id(d.arah === 'masuk' ? 'PML' : 'PGL'); row.nota = str(d.nota); row.dicatat_oleh = ctx.u.n; row.oleh_id = str(ctx.u.u); row.dibuat = env().nowStr();
+      db().insert(tab, [row]); audit(ctx, 'TAMBAH', tab, row.id, 'Uang Kas: ' + perlu + ' ' + nom); return { id: row.id };
+    }
+  });
+  aksi('kas.hapus', {
+    roles: KASIR, tulis: true, fn: function (ctx, p) {
+      var a = ambilKas(ctx, p), n = num(a.x.nominal); audit(ctx, 'HAPUS', a.tab, a.x.id, 'Uang Kas: ' + str(a.x.keterangan) + ' ' + n);
+      db().update(a.tab, a.x.id, { nominal: 0, keterangan: '[DIHAPUS] ' + str(a.x.keterangan) + ' (' + n + ')' }); return { id: a.x.id };
     }
   });
   aksi('bdh.pengeluaran', {
@@ -2346,7 +2748,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       var per = periodeBdh(p.periode), kat = {};
       var list = db().all('Pengeluaran').filter(function (x) { if (str(x.kategori)) kat[str(x.kategori)] = 1; return dalamPeriode(x.tanggal, per) && num(x.nominal) > 0; })
         .sort(function (a, b) { return str(b.tanggal).localeCompare(str(a.tanggal)); })
-        .map(function (x) { return { id: x.id, tanggal: str(x.tanggal), kategori: str(x.kategori), nominal: num(x.nominal), keterangan: str(x.keterangan), nota: str(x.nota) }; });
+        .map(function (x) { return { id: x.id, tanggal: str(x.tanggal), kategori: str(x.kategori), nominal: num(x.nominal), keterangan: str(x.keterangan), nota: str(x.nota), kas: str(x.oleh_id) ? str(x.dicatat_oleh) : '' }; });
       ['Bahan', 'Operasional', 'Gaji', 'Lainnya'].forEach(function (k) { kat[k] = 1; });
       return { periode: per, items: list, total: list.reduce(function (a, x) { return a + x.nominal; }, 0), kategori: Object.keys(kat).sort() };
     }
@@ -2377,7 +2779,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       var per = periodeBdh(p.periode), kat = {};
       var list = db().all('Pemasukan_Lain').filter(function (x) { if (str(x.kategori)) kat[str(x.kategori)] = 1; return dalamPeriode(x.tanggal, per) && num(x.nominal) > 0; })
         .sort(function (a, b) { return str(b.tanggal).localeCompare(str(a.tanggal)); })
-        .map(function (x) { return { id: x.id, tanggal: str(x.tanggal), kategori: str(x.kategori), nominal: num(x.nominal), keterangan: str(x.keterangan) }; });
+        .map(function (x) { return { id: x.id, tanggal: str(x.tanggal), kategori: str(x.kategori), nominal: num(x.nominal), keterangan: str(x.keterangan), nota: str(x.nota), kas: str(x.oleh_id) ? str(x.dicatat_oleh) : '' }; });
       ['Penjualan produk', 'Sewa', 'Kerja sama', 'Lainnya'].forEach(function (k) { kat[k] = 1; });
       return { periode: per, items: list, total: list.reduce(function (a, x) { return a + x.nominal; }, 0), kategori: Object.keys(kat).sort() };
     }
@@ -2406,25 +2808,31 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       var a = aturanFee();
       var tindakan = db().all('Master_Tindakan').filter(function (t) { return t.id && aktif(t); }).map(function (t) {
         var c = a.tindakan[t.id] || {};
-        return { id: t.id, nama: str(t.nama), tarif: num(t.tarif), persen: c.persen != null ? num(c.persen) : null, lab: num(c.lab) };
+        return { id: t.id, nama: str(t.nama), tarif: num(t.tarif), persen: c.persen != null ? num(c.persen) : null, bhp: num(c.bhp), pakai_lab: pakaiLab(c), lab_lama: num(c.lab) };
       });
       tindakan.sort(function (x, y) { return x.nama.localeCompare(y.nama); });
-      return { default: a.default, tindakan: tindakan };
+      return { default: a.default, gf: a.gf, gf_mulai: a.gf_mulai, tindakan: tindakan };
     }
   });
   aksi('bdh.aturanSimpan', {
     roles: ['owner', 'bendahara'], tulis: true, fn: function (ctx, p) {
       var def = Math.round(num(p.default)); if (!(def >= 0 && def <= 100)) throw galat('VALIDATION', 'Persen bawaan harus 0–100.');
-      var t = {}, daftar = Array.isArray(p.tindakan) ? p.tindakan : [];
+      var lama = aturanFee(), t = {}, daftar = Array.isArray(p.tindakan) ? p.tindakan : [], kirim = {}, set = {};
       daftar.forEach(function (x) {
-        var id0 = str(x && x.id); if (!id0) return;
-        var persen = x.persen === null || x.persen === '' || x.persen === undefined ? null : Math.round(num(x.persen)), lab = Math.max(0, Math.round(num(x.lab)));
+        var id0 = str(x && x.id); if (!id0) return; kirim[id0] = 1;
+        var persen = x.persen === null || x.persen === '' || x.persen === undefined ? null : Math.round(num(x.persen)), dulu = lama.tindakan[id0] || {};
         if (persen !== null && !(persen >= 0 && persen <= 100)) throw galat('VALIDATION', 'Persen tindakan harus 0–100.');
-        if (persen === null && !lab) return;
-        t[id0] = { persen: persen, lab: lab };
+        var bhp = x.bhp === undefined ? num(dulu.bhp) : Math.round(num(x.bhp)), plab = x.pakai_lab === undefined ? pakaiLab(dulu) : !!x.pakai_lab;
+        if (bhp < 0) throw galat('VALIDATION', 'BHP tidak boleh negatif.');
+        if (persen === null && !bhp && !plab && !num(dulu.lab)) return;
+        t[id0] = { persen: persen, bhp: bhp, plab: plab ? 1 : 0 }; if (num(dulu.lab)) t[id0].lab = num(dulu.lab);        // angka biaya lab lama hanya disimpan sebagai catatan
       });
-      setPengaturan({ bdh_fee_default: String(def), bdh_fee_tindakan: JSON.stringify(t) });
-      audit(ctx, 'UBAH', 'Pengaturan', 'bdh_fee', def + '% · ' + Object.keys(t).length + ' tindakan khusus');
+      Object.keys(lama.tindakan).forEach(function (k) { if (!kirim[k]) t[k] = lama.tindakan[k]; });                          // tindakan nonaktif tidak ikut tampil, aturannya tetap ada
+      set.bdh_fee_default = String(def); set.bdh_fee_tindakan = JSON.stringify(t);
+      if (p.gf !== undefined) { var gf = Math.round(num(p.gf)); if (gf < 0) throw galat('VALIDATION', 'GF tidak boleh negatif.', { gf: 'Isi 0 atau lebih' }); set.gf_nominal = String(gf); }
+      if (p.gf_mulai !== undefined) { if (!validTanggal(str(p.gf_mulai))) throw galat('VALIDATION', 'Tanggal mulai GF tidak valid.', { gf_mulai: 'Tanggal tidak valid' }); set.gf_mulai = str(p.gf_mulai); }
+      setPengaturan(set);
+      audit(ctx, 'UBAH', 'Pengaturan', 'bdh_fee', def + '% · ' + Object.keys(t).length + ' tindakan khusus' + (set.gf_nominal ? ' · GF ' + set.gf_nominal : ''));
       return { default: def, khusus: Object.keys(t).length };
     }
   });
@@ -3173,6 +3581,8 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       t: 'Daftar pasien baru di menu Pasien (Owner/Admin/Dokter). No. RM dibuat otomatis; pasien lama bisa punya No. RM lama. Rekam medis baru (dokter): Keluhan, Odontogram FDI, Objektif, Diagnosa, tindakan dengan biaya bawaan master tarif (boleh disesuaikan per kunjungan) → otomatis jadi tagihan Kasir dan memotong stok bahan. Di formulir yang sama dokter bisa menulis Resep obat pasca tindakan (nama obat, jumlah, aturan pakai); obat dari stok klinik memotong stok dan masuk tagihan, obat "tebus di luar" hanya tercetak di resep. Riwayat Lama untuk menyalin catatan/scan kartu lama. Tombol "Isi dengan AI" mengisi formulir dari catatan/dikte/foto bila penyedia AI aktif; selalu periksa sebelum Simpan.' },
     { j: 'Kasir, kwitansi, DP & pelunasan', k: 'kasir tagihan bayar pembayaran kwitansi diskon dp uang muka pelunasan lunas metode bayar transfer qris bank cetak print pdf struk cicilan',
       t: 'Kasir (Owner/Admin): pasien Menunggu Kasir tampil dengan angka merah di menu. Klik Bayar → satu layar berisi rincian, diskon, metode, dan uang diterima (kembalian dihitung otomatis) → Terima Pembayaran. Bila metode Transfer dipilih, ada tombol Kirim rekening via WA; bila QRIS dipilih, ada tombol Kirim QRIS via WA (nomor dan gambar dari Profil Klinik → Pembayaran, isi pesannya di WhatsApp → Pengingat & Template). Kwitansi langsung tampil dan bisa Dicetak (A5 atau struk 80/58 mm), Diunduh sebagai PDF, atau Dikirim lewat WhatsApp. Kwitansi lama bisa dibuka lagi dari Kasir → Lunas. DP hanya untuk perawatan yang ditandai "Perlu DP" oleh Owner di Master Data; setelah DP, kunjungan selesai dan sisanya tampil di Kasir → Menunggu pelunasan. Aplikasi tidak memakai cicilan. Kwitansi ber-QR bisa dicek keasliannya di #/cek-kwitansi. Metode bayar & logo bank diatur di Profil Klinik → Pembayaran.' },
+    { j: 'Uang kas, jasa dokter, GF & gaji staf', k: 'uang kas keluar masuk nota jasa dokter gf guarantee fee shift pengganti lab bhp persen gaji staf dibayar',
+      t: 'Uang Kas (menu Kasir, tab Uang Kas): Admin mencatat uang keluar atau masuk; Admin hanya melihat catatannya sendiri dan bisa mengubahnya di hari yang sama. Jasa dokter (Bendahara, tab Jasa dokter): (harga setelah diskon − biaya lab − BHP × jumlah) × persen, hanya dari tagihan lunas. GF: bila biaya tindakan satu shift di bawah batas minimal, klinik menambah kekurangannya. Dokter berhalangan: tab Per shift, tekan Ubah, pilih dokter pengganti. Urutannya: biaya lab lengkap, kirim ke dokter, dokter menekan Sudah sesuai di menu Jasa Saya, lalu Tandai dibayar. Gaji staf berstatus Belum dibayar sampai ditandai dibayar; hanya yang sudah dibayar mengurangi laba.' },
     { j: 'Reservasi online', k: 'reservasi online landing page link tautan booking slot tersedia penuh konfirmasi tolak durasi pasien baru lama',
       t: 'Kirim tautan reservasi ke pasien (menu Reservasi → Salin tautan, atau tombol Kirim tautan di percakapan). Pasien Baru mengisi data diri; Pasien Lama cukup nama lengkap dan tanggal lahir yang sama dengan data klinik; nomor WhatsApp boleh kosong. Bila tidak cocok, pasien dialihkan ke Pasien Baru. Admin melihat tanda bila nomornya beda dari data klinik, atau bila tanggal lahir sama dan namanya mirip pasien terdaftar. Status dan kalimat di halaman reservasi sama dengan pesan WhatsApp-nya. Pasien memilih keperluan, dokter, tanggal, dan jam bertanda Tersedia. Slot langsung ditahan dengan status Menunggu konfirmasi; Admin menekan Konfirmasi (jadwal dan data pasien baru dibuat otomatis) atau Tolak (slot terbuka lagi). Durasi slot bawaan diatur Owner di Tim Klinik → Ubah dokter; durasi khusus per tindakan di Master Data → Perawatan & Tarif.' },
     { j: 'WhatsApp', k: 'whatsapp wa fonnte pengingat template blast semi otomatis notifikasi',
@@ -3565,13 +3975,13 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       return { barang: inv[str(nama)], jumlah: Math.max(1, Math.round(qty)) };
     }).filter(function (x) { return x.barang; });
   }
-  function potongStokRM(ctx, rm, kode) {
+  function potongStokRM(ctx, rm, rincian) {
     var tMap = {}; db().all('Master_Tindakan').forEach(function (t) { tMap[t.id] = t; });
     var catat = [];
-    kode.forEach(function (k) {
-      var t = tMap[k]; if (!t || !str(t.bahan)) return;
+    rincian.forEach(function (r) {
+      var t = tMap[r.id]; if (!t || !str(t.bahan)) return;
       uraiBahan(t.bahan).forEach(function (x) {
-        var stok = num(x.barang.stok), pakai = Math.min(stok, x.jumlah); if (pakai <= 0) return;   // stok kosong tidak menggagalkan rekam medis
+        var stok = num(x.barang.stok), pakai = Math.min(stok, x.jumlah * (num(r.qty) || 1)); if (pakai <= 0) return;   // stok kosong tidak menggagalkan rekam medis
         mutasiStok(ctx, x.barang.id, 'Keluar', pakai, 'Otomatis: ' + t.nama, rm.id); catat.push(x.barang.nama + ' ' + pakai);
       });
     });
@@ -3617,7 +4027,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
       // v1.9.0: pemasukan lain (tanggal) + gaji staf & jasa dokter (per bulan yang tercakup periode), sama dengan modul Bendahara
       var lainM = owner ? db().all('Pemasukan_Lain').filter(function (x) { return dalam(x.tanggal) && num(x.nominal) > 0; }) : [];
       var blnDari = dari.slice(0, 7), blnSampai = sampai.slice(0, 7), gajiP = 0, jasaD = 0;
-      if (owner) db().all('Gaji_Bayar').forEach(function (g) { var pr = str(g.periode); if (pr < blnDari || pr > blnSampai || num(g.nominal) <= 0) return; if (g.tipe === 'dokter') jasaD += num(g.nominal); else gajiP += num(g.nominal); });
+      if (owner) db().all('Gaji_Bayar').forEach(function (g) { var pr = str(g.periode); if (pr < blnDari || pr > blnSampai || !sudahDibayar(g)) return; if (g.tipe === 'dokter') jasaD += num(g.nominal); else gajiP += num(g.nominal); });
       var rm = db().all('Rekam_Medis').filter(function (r) { return r.jenis === 'Baru' && dalam(str(r.tgl_tindakan)) && (!dokterId || r.dokter_id === dokterId); });
       // seri harian
       var hari = [], idxH = {}, t = dari, n = 0;
@@ -3633,7 +4043,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
         db().all('Pembayaran').forEach(function (b) { var k = idxB[str(b.tanggal).slice(0, 7)]; if (k !== undefined && (!dokterId || dokterBayar(b) === dokterId)) bulan[k].pemasukan += num(b.nominal); });
         db().all('Pengeluaran').forEach(function (x) { var k = idxB[str(x.tanggal).slice(0, 7)]; if (k !== undefined) bulan[k].pengeluaran += num(x.nominal); });
         if (!dokterId) db().all('Pemasukan_Lain').forEach(function (x) { var k = idxB[str(x.tanggal).slice(0, 7)]; if (k !== undefined && num(x.nominal) > 0) bulan[k].pemasukan += num(x.nominal); });
-        db().all('Gaji_Bayar').forEach(function (g) { var k = idxB[str(g.periode)]; if (k !== undefined && num(g.nominal) > 0) bulan[k].pengeluaran += num(g.nominal); });
+        db().all('Gaji_Bayar').forEach(function (g) { var k = idxB[str(g.periode)]; if (k !== undefined && sudahDibayar(g)) bulan[k].pengeluaran += num(g.nominal); });
       }
       // komposisi tindakan (dari tagihan yang dibayar dalam periode)
       var tMaster = {}; db().all('Master_Tindakan').forEach(function (x) { tMaster[x.id] = x; });
@@ -3850,7 +4260,7 @@ var CC = (typeof CC !== 'undefined' && CC) ? CC : {};
  * ===================================================================== */
 (function (W) {
   'use strict';
-  var KUNCI = 'mdcms_demo_v4', KFILE = 'mdcms_demo_berkas';
+  var KUNCI = 'mdcms_demo_v27', KFILE = 'mdcms_demo_berkas';
   var SANDI = { owner: 'Owner123', 'drg.andi': 'Dokter123', 'drg.sari': 'Dokter123', rina: 'Perawat123', dewi: 'Admin1234', siti: 'Bendahara123' };
   var S = null, idx = {}, cache = {}, berkas = {};
 
